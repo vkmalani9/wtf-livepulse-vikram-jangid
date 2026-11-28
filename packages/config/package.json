@@ -1,0 +1,17 @@
+{
+  "name": "@livepulse/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared lint, format and type-check configuration for LivePulse workspaces.",
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint.config.js",
+    "./prettier": "./prettier.config.json",
+    "./tsconfig": "./tsconfig.base.json"
+  },
+  "files": [
+    "eslint.config.js",
+    "prettier.config.json",
+    "tsconfig.base.json"
+  ]
+}

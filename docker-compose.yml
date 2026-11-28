@@ -1,0 +1,84 @@
+# One command starts the whole stack: docker compose up
+#
+# Every value below has a local-development default, so no setup is needed. Override any of
+# them in a git-ignored .env file (see .env.example). No credential is hard-coded in source code.
+
+name: wtf-livepulse
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wtf_livepulse}
+      POSTGRES_USER: ${POSTGRES_USER:-wtf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wtf_secret}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-livepulse_app_local}
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/db/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    healthcheck:
+      # TCP probe: the image's temporary init server listens only on a Unix socket, so this
+      # passes only once initialisation has finished and the real server is accepting clients.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgres://livepulse_app:${APP_DB_PASSWORD:-livepulse_app_local}@db:5432/${POSTGRES_DB:-wtf_livepulse}
+      ADMIN_DATABASE_URL: postgres://${POSTGRES_USER:-wtf}:${POSTGRES_PASSWORD:-wtf_secret}@db:5432/${POSTGRES_DB:-wtf_livepulse}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      ANOMALY_DEMO_HOURS: ${ANOMALY_DEMO_HOURS:-off}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORMAT: ${LOG_FORMAT:-pretty}
+      TZ: Asia/Kolkata
+    ports:
+      - '3001:3001'
+    depends_on:
+      db:
+        condition: service_healthy
+    command: node src/app.js
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 120s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - '3000:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

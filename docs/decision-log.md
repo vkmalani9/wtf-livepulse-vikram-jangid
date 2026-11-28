@@ -1,0 +1,61 @@
+# Decision Log
+
+Every conflict, ambiguity and trap found while reading the specifications, with its final decision. "Surfaced in" says where a reader of the delivered repository finds the decision: an ADR, a design doc, or README *Architecture Decisions* (AD) / *Known Limitations* (KL).
+
+## Owner decisions
+
+| ID | Question | Decision | Surfaced in |
+|---|---|---|---|
+| D-1 | Boot outside Velachery's alert window (08:00–21:00 IST) | Operating hours enforced; `ANOMALY_DEMO_HOURS=always` opt-in flag, default off | ADR-0014, README KL + Quick Start |
+| D-2 | Meaning of "Reset to baseline" | Delete all `source='simulator'` rows; re-open and re-age the seed-baseline open sessions; reconcile `last_checkin_at`; history untouched | data-architecture §3, api-contract |
+| D-3 | Meaning of "unread" | Unresolved, non-dismissed anomalies not yet viewed on the Anomalies page in this browser (localStorage) | ADR-0012, realtime-protocol |
+| D-4 | Accent colour | Teal | Design tokens (P4.1) |
+| D-5 | Repository name | Pending; required at P8 only | — |
+
+## Specification traps (T-01 … T-28)
+
+| ID | Topic | Decision | Surfaced in |
+|---|---|---|---|
+| T-01 | Revenue bands vs uniform join dates | Calibrated last-30-day payment counts per plan at band midpoint; join dates skewed to 30–90 days ago | seed-calibration §3, README AD |
+| T-02 | V6 payment ceiling | 5,000 + 1,000 = 6,000; Scenario C uses existing Salt Lake payments; simulator payments tagged and removable | seed-calibration §4, README KL |
+| T-03 | V5 open-session cap vs §4.4 ranges | Validation queries win: 341 open (Bandra 276, Velachery 0, others 5–12) | seed-calibration §5, README KL |
+| T-04 | Annual renewal would be in the future | No annual renewals; renewals drawn from monthly/quarterly | seed-calibration §2 |
+| T-05 | Renewal join window | Quarterly 91–180 days ago, monthly 31–89 days ago ("may" in spec) | seed-calibration §2 |
+| T-06 | 265k check-ins vs member tenure | Second non-overlapping sessions allowed on some days; ~1.06 visits per member-day | seed-calibration §8, README KL |
+| T-07 | Revenue-drop: partial today vs full day | Full-day comparison (spec text), baseline > 0, resolve ≥ 80 %, seed guards other gyms | ADR-0014, seed-calibration §6 |
+| T-08 | Operating hours for zero-check-ins | Per-gym hours + open ≥ 2 h (see N-01, D-1) | ADR-0014 |
+| T-09 | Timezone | `Asia/Kolkata` at DB and process; SQL-side date math | ADR-0007 |
+| T-10 | Healthcheck false-ready during initdb | TCP `pg_isready -h 127.0.0.1` + `start_period`; backend `/readyz` healthcheck | ADR-0006, reliability |
+| T-11 | Seed location (initdb vs backend) | DDL in initdb; set-based seed invoked by backend under advisory lock | ADR-0006 |
+| T-12 | Seq Scan risk on small `payments` | Covering `INCLUDE` indexes, `VACUUM (ANALYZE)`, CI plan check | ADR-0008 |
+| T-13 | BRIN correlation | Insert history ordered by `checked_in` | ADR-0008, data-architecture §4 |
+| T-14 | Q6 ORDER BY not served by spec index | Additional partial `(detected_at DESC) WHERE resolved = FALSE` | data-architecture §4 |
+| T-15 | MV empty at creation | Refresh at end of seed, then concurrently every 15 min | data-architecture §6 |
+| T-16 | Credential in reference compose | `${VAR:-default}` interpolation, `.env.example`, no literals in code | ADR-0011 |
+| T-17 | Browser cannot resolve `backend` | nginx same-origin proxy for `/api` and `/ws` | ADR-0010 |
+| T-18 | DB-inserted anomaly must reach UI | Triggers → outbox → `pg_notify` → gateway | ADR-0003, ADR-0015 |
+| T-19 | Duplicate / re-firing anomalies | Partial unique index per gym+type; dismissed rows suppress re-creation; single-flight detector | ADR-0004, data-architecture §4 |
+| T-20 | Unread semantics | See D-3 | ADR-0012 |
+| T-21 | 24 h resolved visibility | `archived_at` + archiver job + `include=resolved_24h` | data-architecture §3, api-contract |
+| T-22 | Simulator idle at night | Minimum activity floor while running, labelled "off-peak simulation" | ADR-0005 |
+| T-23 | Simulator integrity rules | Capacity cap, eligible healthy members, 45–90 min sessions, occasional payments, trigger-synced `last_checkin_at` | runtime-flows §3, testing-strategy |
+| T-24 | Reset semantics | See D-2 | api-contract |
+| T-25 | Zero-config test runners | Defaults target the running compose stack; config resolution per ADR-0011 | testing-strategy §5 |
+| T-26 | CRLF and host port conflicts | `.gitattributes` LF for `*.sh *.sql Dockerfile`; `DB_PORT` override documented | README Quick Start |
+| T-27 | Colour boundaries | `< 60` green, `60 ≤ x ≤ 85` yellow, `> 85` red | contracts thresholds, unit tests |
+| T-28 | Obsolete `version:` key | Omitted from compose | — |
+
+## Findings from Gate 0 (N-01 … N-10)
+
+| ID | Topic | Decision | Surfaced in |
+|---|---|---|---|
+| N-01 | Zero-check-in false alerts after opening | Fire only once the gym has been open ≥ 120 min today | ADR-0014 |
+| N-02 | Seq Scan rule covers every query | Extra indexes + outbox feed; CI plan-checks all repository queries | ADR-0008, ADR-0015 |
+| N-03 | Open sessions during closed hours | Placed in the gym's most recent operating window; Bandra always within 90 min | seed-calibration §5, README KL |
+| N-04 | Status split arithmetic | Per-gym active % kept; remainder split 2 : 1 inactive : frozen | seed-calibration §1 |
+| N-05 | One-payment rule vs renewal rule | Renewal rule (two payments) takes precedence | seed-calibration §2 |
+| N-06 | Dismissed anomalies in counts | Hidden from default list, badge and S-06; `include=dismissed` to show | api-contract |
+| N-07 | `dateRange` scope | Applies to revenue-by-plan and new/renewal; heatmap fixed 7 d; churn fixed 45 d | api-contract |
+| N-08 | Event enrichment N+1 | In-memory gym/member cache + batched grouped queries per 100 ms window | ADR-0015, realtime-protocol §6 |
+| N-09 | Generated column cast | Keep spec DDL; explicit cast only if PG 15 rejects it | data-architecture §3 |
+| N-10 | Today's history for gyms 1–9 | Seeded up to seed time; Velachery stops at seed time − 2 h 10 min | seed-calibration §6 |

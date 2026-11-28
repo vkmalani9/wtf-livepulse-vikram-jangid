@@ -1,0 +1,16 @@
+**/node_modules
+**/.env
+**/.env.*
+!.env.example
+.git
+.github
+docs
+benchmarks
+**/coverage
+**/coverage-report
+**/dist
+**/test-results
+**/playwright-report
+**/*.log
+backend/tests
+frontend/tests

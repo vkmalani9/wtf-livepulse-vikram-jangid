@@ -1,0 +1,68 @@
+/*
+ * Design tokens. Every colour, size and duration used by the UI is defined here so the command
+ * centre stays visually consistent; components reference tokens, never raw values.
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #0d0d1a;
+  --color-surface: #1a1a2e;
+  --color-surface-raised: #222240;
+  --color-border: #2c2c4a;
+
+  /* Text */
+  --color-text: #e2e8f0;
+  --color-text-muted: #64748b;
+
+  /* Single brand accent */
+  --color-accent: #14b8a6;
+  --color-accent-strong: #2dd4bf;
+  --color-accent-soft: rgba(20, 184, 166, 0.14);
+
+  /* Status — occupancy bands and anomaly severities */
+  --color-status-normal: #22c55e;
+  --color-status-elevated: #eab308;
+  --color-status-critical: #ef4444;
+  --color-status-normal-soft: rgba(34, 197, 94, 0.14);
+  --color-status-elevated-soft: rgba(234, 179, 8, 0.14);
+  --color-status-critical-soft: rgba(239, 68, 68, 0.14);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-kpi: 40px;
+  --text-kpi-lg: 48px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing (4 px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shape and elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Motion */
+  --duration-number: 400ms;
+  --duration-fast: 150ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --layout-min-width: 1280px;
+  --layout-max-width: 1600px;
+  --nav-height: 60px;
+}

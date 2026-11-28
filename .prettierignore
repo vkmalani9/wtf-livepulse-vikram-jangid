@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+frontend/dist
+backend/coverage
+backend/coverage-report
+frontend/playwright-report
+frontend/test-results
+benchmarks
+docs
+*.md

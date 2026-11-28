@@ -1,0 +1,13 @@
+# Secret scanning configuration. The default ruleset applies everywhere except the two files
+# that intentionally document local-development defaults for a database that runs only on the
+# developer's machine.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented local-development defaults"
+paths = [
+  '''^\.env\.example$''',
+  '''^docker-compose\.yml$''',
+]

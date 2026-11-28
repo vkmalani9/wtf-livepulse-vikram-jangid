@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Local environment overrides (defaults live in .env.example)
+.env
+.env.*
+!.env.example
+
+# Build output
+frontend/dist/
+*.tsbuildinfo
+
+# Test artefacts (the committed coverage summary is written to backend/coverage-report/)
+backend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+
+# Benchmark scratch output (curated results live in benchmarks/raw and benchmarks/screenshots)
+benchmarks/tmp/
+
+# Logs and OS / editor noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
