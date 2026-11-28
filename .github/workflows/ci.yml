@@ -16,7 +16,7 @@ jobs:
   quality:
     name: Lint, types, unit and integration tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,15 +28,21 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test --workspace @livepulse/contracts
-      - run: npm test --workspace @livepulse/backend
+      - name: Start PostgreSQL for integration tests
+        run: docker compose up -d --wait db
+      - name: Backend unit and integration tests with coverage thresholds
+        run: npm test --workspace @livepulse/backend
       - run: npm run build
-      - name: Upload coverage summary
+      - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-coverage
           path: backend/coverage
           if-no-files-found: ignore
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
 
   security:
     name: Secret scan and dependency audit
@@ -59,12 +65,17 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
   stack:
-    name: Cold start with docker compose
+    name: Cold start, data acceptance, query plans and end-to-end tests
     needs: quality
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - name: Build images
         run: docker compose build
       - name: Start the stack and wait for every health check
@@ -72,7 +83,25 @@ jobs:
       - name: Probe the edge and the API through the proxy
         run: |
           curl --fail --silent --show-error http://localhost:3000/ > /dev/null
+          curl --fail --silent --show-error http://localhost:3000/api/gyms > /dev/null
           curl --fail --silent --show-error http://localhost:3001/readyz
+      - name: Validate seeded data (V1–V10 and integrity checks)
+        run: npm run db:validate
+      - name: Check query plans for sequential scans
+        run: npm run db:plan-check
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        working-directory: frontend
+        run: npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          if-no-files-found: ignore
       - name: Service logs
         if: always()
         run: docker compose logs --no-color

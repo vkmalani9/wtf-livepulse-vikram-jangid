@@ -7,7 +7,7 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "test": "node scripts/run-jest.mjs --coverage",
+    "test": "node scripts/run-jest.mjs --coverage --runInBand",
     "test:unit": "node scripts/run-jest.mjs --selectProjects unit",
     "test:integration": "node scripts/run-jest.mjs --selectProjects integration"
   },
@@ -24,6 +24,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@jest/globals": "^29.7.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.25",
     "@types/pg": "^8.23.1",

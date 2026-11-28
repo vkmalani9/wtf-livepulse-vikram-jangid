@@ -1,5 +1,7 @@
 import { SIMULATOR_SETTINGS } from '@livepulse/contracts';
 
+export const SIMULATOR_JOB = 'simulator';
+
 /**
  * Simulator tick every two seconds. The tick is a no-op while the engine is paused.
  *
@@ -8,7 +10,7 @@ import { SIMULATOR_SETTINGS } from '@livepulse/contracts';
  */
 export function simulatorJob({ simulatorService }) {
   return {
-    name: 'simulator',
+    name: SIMULATOR_JOB,
     intervalMs: SIMULATOR_SETTINGS.tickIntervalMs,
     run: () => simulatorService.tick(),
   };

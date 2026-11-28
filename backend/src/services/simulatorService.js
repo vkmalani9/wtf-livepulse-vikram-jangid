@@ -20,6 +20,7 @@ import { planTick } from '../domain/simulation.js';
  * @param {import('pino').Logger} deps.logger
  * @param {() => Promise<void>} deps.afterReset Maintenance after a reset (statistics, detection).
  * @param {(state: SimulatorState) => void} [deps.onStateChange]
+ * @param {() => void} [deps.requestTick] Asks the scheduler for an immediate tick.
  * @param {() => number} [deps.random]
  */
 export function createSimulatorService({
@@ -27,6 +28,7 @@ export function createSimulatorService({
   logger,
   afterReset,
   onStateChange = () => undefined,
+  requestTick = () => undefined,
   random = Math.random,
 }) {
   /** @type {SimulatorState} */
@@ -52,14 +54,21 @@ export function createSimulatorService({
      * @param {1 | 5 | 10} speed
      */
     start(speed) {
+      const wasRunning = state.status === 'running';
       consecutiveFailures = 0;
       logger.info({ speed }, 'simulator running');
-      return update({
+      const next = update({
         status: 'running',
         speed,
-        startedAt: state.status === 'running' ? state.startedAt : new Date().toISOString(),
+        startedAt: wasRunning ? state.startedAt : new Date().toISOString(),
         lastError: null,
       });
+      // The first tick runs immediately rather than at the next interval boundary, so activity
+      // appears within the tick latency of pressing Start, not up to two seconds later.
+      if (!wasRunning) {
+        requestTick();
+      }
+      return next;
     },
 
     stop() {

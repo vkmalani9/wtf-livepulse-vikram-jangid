@@ -1,6 +1,7 @@
 import { createAnomaliesController } from './controllers/anomaliesController.js';
 import { createSimulatorController } from './controllers/simulatorController.js';
 import { createStatsController } from './controllers/statsController.js';
+import { SIMULATOR_JOB } from './jobs/simulator.js';
 import { createAnalyticsRepository } from './repositories/analyticsRepository.js';
 import { createAnomaliesRepository } from './repositories/anomaliesRepository.js';
 import { createEventsRepository } from './repositories/eventsRepository.js';
@@ -33,6 +34,8 @@ export function createContainer({ config, logger, database }) {
   let realtime = null;
   /** @param {object[]} messages */
   const publish = (messages) => realtime?.broadcast(messages);
+  /** @type {import('./jobs/scheduler.js').Scheduler | null} */
+  let scheduler = null;
 
   const repositories = {
     gyms: createGymsRepository(database.app),
@@ -52,6 +55,7 @@ export function createContainer({ config, logger, database }) {
     simulator: repositories.simulator,
     logger,
     onStateChange: (state) => publish([simulatorStateMessage(state)]),
+    requestTick: () => void scheduler?.runNow(SIMULATOR_JOB),
     afterReset: async () => {
       // Statistics reflect the removed rows; the heatmap and anomalies follow the restored data.
       await database.admin.query('ANALYZE checkins, payments, members, activity_events');
@@ -76,6 +80,10 @@ export function createContainer({ config, logger, database }) {
     /** @param {import('./websocket/server.js').RealtimeServer} server */
     attachRealtime(server) {
       realtime = server;
+    },
+    /** @param {import('./jobs/scheduler.js').Scheduler} jobs */
+    attachScheduler(jobs) {
+      scheduler = jobs;
     },
   };
 }

@@ -64,6 +64,25 @@ export function adminConnectionString({ database } = {}) {
 }
 
 /**
+ * Least-privilege application-role connection string, as the backend uses at runtime.
+ *
+ * @param {{ database?: string }} [options]
+ * @returns {string}
+ */
+export function appConnectionString({ database } = {}) {
+  const settings = resolveSettings();
+  const password = encodeURIComponent(settings.APP_DB_PASSWORD ?? '');
+  const host = settings.DB_HOST ?? 'localhost';
+  const port = settings.DB_PORT ?? '5432';
+  return `postgres://livepulse_app:${password}@${host}:${port}/${database ?? settings.POSTGRES_DB}`;
+}
+
+/** Name of the isolated integration-test database created alongside the main one. */
+export function testDatabaseName() {
+  return `${resolveSettings().POSTGRES_DB}_test`;
+}
+
+/**
  * Opens a client in the business timezone, so CURRENT_DATE matches the application.
  *
  * @returns {Promise<import('pg').Client>}
