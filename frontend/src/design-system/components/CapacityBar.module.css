@@ -1,0 +1,55 @@
+.track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.sm {
+  height: 6px;
+}
+
+.lg {
+  height: 12px;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  transition:
+    width var(--duration-number) var(--easing-standard),
+    background-color var(--duration-base) var(--easing-standard);
+}
+
+.normal {
+  background: var(--color-status-normal);
+}
+
+.elevated {
+  background: var(--color-status-elevated);
+}
+
+.critical {
+  background: linear-gradient(
+    90deg,
+    var(--color-status-elevated),
+    var(--color-status-critical) 70%
+  );
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-text-subtle);
+  opacity: 0.5;
+}
+
+.breach {
+  width: 2px;
+  background: var(--color-status-critical);
+  opacity: 0.9;
+}

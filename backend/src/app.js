@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { loadConfig } from './config/index.js';
 import { getDatabase } from './db/pool.js';
+import { ensureSeeded, seedReadinessCheck } from './db/seeds/seed.js';
 import { ReadinessRegistry } from './platform/health.js';
 import { errorHandler, notFound } from './platform/http/errors.js';
 import { apiRateLimits } from './platform/http/rate-limit.js';
@@ -47,8 +48,9 @@ export function createApp({ config, logger, readiness, modules = [] }) {
 }
 
 /**
- * Process entry point: configuration, dependencies, HTTP server and graceful shutdown.
- * Later phases attach the seed check, realtime gateway and scheduler here.
+ * Process entry point: configuration, dependencies, HTTP server, seed check and graceful
+ * shutdown. The HTTP server starts first so liveness answers during seeding, while readiness
+ * stays false until the seed watermark exists.
  */
 async function main() {
   const config = loadConfig();
@@ -58,6 +60,7 @@ async function main() {
   const database = getDatabase({ config: config.database, logger });
 
   readiness.register('database', database.ping);
+  readiness.register('seed', seedReadinessCheck(database.app));
 
   const app = createApp({ config, logger, readiness });
   const server = http.createServer(app);
@@ -75,6 +78,8 @@ async function main() {
 
   await database.waitUntilReachable();
   logger.info('database reachable');
+
+  await ensureSeeded({ database, logger });
 }
 
 const isEntryPoint = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

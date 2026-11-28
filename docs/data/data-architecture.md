@@ -107,7 +107,9 @@ Every file starts with a header block: purpose, objects created, and the access 
 
 | Object | Change | Reason |
 |---|---|---|
+| `gyms.name` | `UNIQUE`; `CHECK (closes_at > opens_at)` | Gym names identify locations in the specification and make the seed's `ON CONFLICT` idempotent |
 | `members.email` | `UNIQUE` | "No duplicate emails" (SEED-03) enforced by the database rather than by convention |
+| `activity_events.source` | `seed` / `simulator` / `system`; set from the `livepulse.actor` session setting when present | Reset removes events caused by the simulator, including check-outs of seeded sessions |
 | `checkins.source`, `payments.source` | `TEXT NOT NULL DEFAULT 'seed' CHECK (source IN ('seed','simulator'))` | Exact, history-preserving Reset (D-2); seed vs live provenance in analytics debugging |
 | `anomalies.archived_at` | `TIMESTAMPTZ NULL` | AN-07: resolved rows visible for 24 h, then archived without deletion |
 | `activity_events` | New append-only table | Transactional outbox for the feed and WebSocket stream (ADR-0015) |

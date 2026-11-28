@@ -20,12 +20,14 @@ export function requestLogger(logger) {
         status: res.statusCode,
         durationMs: Math.round(durationMs * 100) / 100,
       };
-      if (res.statusCode >= 500) {
+      // A 503 from /readyz while seeding or draining is the probe working as designed, not a
+      // failure; the readiness registry reports the failing check itself.
+      if (PROBE_PATHS.has(req.path)) {
+        logger.debug(entry, 'probe served');
+      } else if (res.statusCode >= 500) {
         logger.error(entry, 'request failed');
       } else if (res.statusCode >= 400) {
         logger.warn(entry, 'request rejected');
-      } else if (PROBE_PATHS.has(req.path)) {
-        logger.debug(entry, 'probe served');
       } else {
         logger.info(entry, 'request completed');
       }

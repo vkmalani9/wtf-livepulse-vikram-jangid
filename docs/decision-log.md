@@ -9,8 +9,11 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 | D-1 | Boot outside Velachery's alert window (08:00–21:00 IST) | Operating hours enforced; `ANOMALY_DEMO_HOURS=always` opt-in flag, default off | ADR-0014, README KL + Quick Start |
 | D-2 | Meaning of "Reset to baseline" | Delete all `source='simulator'` rows; re-open and re-age the seed-baseline open sessions; reconcile `last_checkin_at`; history untouched | data-architecture §3, api-contract |
 | D-3 | Meaning of "unread" | Unresolved, non-dismissed anomalies not yet viewed on the Anomalies page in this browser (localStorage) | ADR-0012, realtime-protocol |
-| D-4 | Accent colour | Teal | Design tokens (P4.1) |
+| D-4 | Accent colour | **Superseded by D-6:** WTF brand red `#D2000B` (the spec allows red, teal or orange) | ADR-0016 |
 | D-5 | Repository name | Pending; required at P8 only | — |
+| D-6 | Brand identity | Palette and type measured from wtfgyms.com computed styles: WTF Red `#D2000B`, bright red `#EF3E2C`, ink `#0A0A0A` / `#141010`, gold `#DCB949`; Oswald for display, Inter for body; status colours kept distinct from brand red (critical leans rose) and always paired with a label | ADR-0016, `frontend/src/design-system/tokens.css` |
+| D-7 | Theme switching | Dark (spec) is the default; an opt-in light theme with soft neutral surfaces, never pure white, persisted per browser. Light mode is an owner-requested extension beyond the spec's "dark theme" requirement | ADR-0016, README Known Limitations |
+| D-8 | Navigation layout | Left sidebar grouped by Operations / Insights / Controls, collapsible to an icon rail; top bar holds page title, location, IST clock, stream status, alerts and theme | ADR-0016 |
 
 ## Specification traps (T-01 … T-28)
 
@@ -59,3 +62,12 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 | N-08 | Event enrichment N+1 | In-memory gym/member cache + batched grouped queries per 100 ms window | ADR-0015, realtime-protocol §6 |
 | N-09 | Generated column cast | Keep spec DDL; explicit cast only if PG 15 rejects it | data-architecture §3 |
 | N-10 | Today's history for gyms 1–9 | Seeded up to seed time; Velachery stops at seed time − 2 h 10 min | seed-calibration §6 |
+
+## Findings during build (B-01 …)
+
+| ID | Topic | Decision | Surfaced in |
+|---|---|---|---|
+| B-01 | Vite inlines small font files as `data:` URIs, which the edge CSP (`font-src 'self'`) blocks | Fonts are never inlined (`assetsInlineLimit`); the CSP stays strict | `frontend/vite.config.js` |
+| B-02 | `/readyz` returns 503 while seeding, which is expected | Probe requests log at debug level regardless of status | request logger |
+| B-03 | Static seed data ages: on later days without the simulator, today's revenue and check-ins are genuinely zero, so revenue-drop and zero-check-in alerts appear for many gyms | Correct behaviour for the data; reviewers see the designed scenarios on a fresh `docker compose down -v && docker compose up` or after Reset | README Known Limitations |
+| B-04 | Seeded check-ins land at 262,614 against the 265,000 target, because of the overlap filter | Inside the 250k–300k band; compensation factor kept at 1.03 | seed-calibration §8 |

@@ -18,5 +18,8 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     chunkSizeWarningLimit: 600,
+    // Fonts are always emitted as files: the edge Content Security Policy allows fonts from the
+    // same origin only (`font-src 'self'`), so inlined data: URIs would be blocked.
+    assetsInlineLimit: (filePath) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
   },
 });

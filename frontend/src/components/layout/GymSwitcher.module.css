@@ -1,0 +1,64 @@
+.switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  min-width: 280px;
+  padding: 0 34px 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.switcher:hover,
+.switcher:focus-within {
+  border-color: var(--color-border-strong);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.caption {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:focus {
+  outline: none;
+}
+
+.select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-3);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-subtle);
+  pointer-events: none;
+}

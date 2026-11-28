@@ -1,11 +1,16 @@
-import { PageHeader } from '../components/PageHeader.jsx';
+import { ShieldAlert } from 'lucide-react';
+import { ModulePlaceholder } from './ModulePlaceholder.jsx';
 
-/** Anomaly log with live detection, resolution and dismissal. */
+const PANELS = [
+  {
+    title: 'Anomaly log',
+    eyebrow: 'All locations · last 24 hours',
+    icon: <ShieldAlert />,
+    span: 'full',
+  },
+];
+
+/** Anomaly log route: detection, auto-resolution and dismissal. */
 export function AnomaliesPage() {
-  return (
-    <PageHeader
-      title="Anomalies"
-      subtitle="Capacity breaches, revenue drops and silent gyms, detected automatically."
-    />
-  );
+  return <ModulePlaceholder panels={PANELS} />;
 }

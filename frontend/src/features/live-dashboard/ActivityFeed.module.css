@@ -1,0 +1,140 @@
+.panel {
+  height: 100%;
+  min-height: 520px;
+  max-height: 640px;
+  overflow: hidden;
+}
+
+.header {
+  padding: var(--space-5) var(--space-5) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.list {
+  flex: 1;
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-5);
+  animation: enter var(--duration-base) var(--easing-standard);
+}
+
+.item + .item {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.in {
+  background: var(--color-status-normal-soft);
+  color: var(--color-status-normal);
+}
+
+.out {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.pay {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.line {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.gym {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.separator {
+  color: var(--color-text-subtle);
+}
+
+.action_in {
+  font-weight: var(--weight-semibold);
+  color: var(--color-status-normal);
+  white-space: nowrap;
+}
+
+.action_out {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.action_pay {
+  white-space: nowrap;
+}
+
+.amount {
+  font-weight: var(--weight-semibold);
+  color: var(--color-gold);
+  white-space: nowrap;
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

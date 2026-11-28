@@ -1,45 +1,43 @@
 /*
- * Design tokens. Every colour, size and duration used by the UI is defined here so the command
- * centre stays visually consistent; components reference tokens, never raw values.
+ * LivePulse design tokens.
+ *
+ * Brand primitives are taken from wtfgyms.com computed styles: WTF Red #D2000B (calls to action,
+ * headline accents), ink #0A0A0A / #141010, bright red #EF3E2C and gold #DCB949. Display type is
+ * Oswald and body type Inter, matching the brand site.
+ *
+ * Components consume only the semantic tokens below (surface, text, accent, status, chart), so
+ * a theme is a complete re-mapping of those names. Dark is the default theme for the operations
+ * floor; light is an opt-in theme with soft neutral surfaces rather than pure white.
  */
+
 :root {
-  /* Surfaces */
-  --color-bg: #0d0d1a;
-  --color-surface: #1a1a2e;
-  --color-surface-raised: #222240;
-  --color-border: #2c2c4a;
-
-  /* Text */
-  --color-text: #e2e8f0;
-  --color-text-muted: #64748b;
-
-  /* Single brand accent */
-  --color-accent: #14b8a6;
-  --color-accent-strong: #2dd4bf;
-  --color-accent-soft: rgba(20, 184, 166, 0.14);
-
-  /* Status — occupancy bands and anomaly severities */
-  --color-status-normal: #22c55e;
-  --color-status-elevated: #eab308;
-  --color-status-critical: #ef4444;
-  --color-status-normal-soft: rgba(34, 197, 94, 0.14);
-  --color-status-elevated-soft: rgba(234, 179, 8, 0.14);
-  --color-status-critical-soft: rgba(239, 68, 68, 0.14);
+  /* Brand primitives */
+  --brand-red: #d2000b;
+  --brand-red-bright: #ef3e2c;
+  --brand-red-deep: #9e0008;
+  --brand-ink: #0a0a0a;
+  --brand-ink-warm: #141010;
+  --brand-gold: #dcb949;
 
   /* Typography */
+  --font-display: 'Oswald', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --text-2xs: 11px;
   --text-xs: 13px;
   --text-sm: 14px;
   --text-md: 16px;
-  --text-lg: 20px;
-  --text-xl: 24px;
-  --text-kpi: 40px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-kpi: 36px;
   --text-kpi-lg: 48px;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --tracking-display: 0.02em;
+  --tracking-label: 0.08em;
 
   /* Spacing (4 px grid) */
   --space-1: 4px;
@@ -49,20 +47,135 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
 
-  /* Shape and elevation */
+  /* Shape */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --radius-pill: 999px;
 
   /* Motion */
   --duration-number: 400ms;
-  --duration-fast: 150ms;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* Layout */
   --layout-min-width: 1280px;
-  --layout-max-width: 1600px;
-  --nav-height: 60px;
+  --layout-max-width: 1680px;
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 64px;
+
+  /* Sidebar stays brand ink in both themes, anchoring the brand like an operations console. */
+  --sidebar-bg: #0b0b0c;
+  --sidebar-border: #1e1e22;
+  --sidebar-text: #a1a1aa;
+  --sidebar-text-strong: #fafafa;
+  --sidebar-section: #63636b;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-active-bg: rgba(210, 0, 11, 0.16);
+  --sidebar-indicator: var(--brand-red);
+}
+
+/* Dark theme (default) ---------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0d0d0f;
+  --color-surface: #151518;
+  --color-surface-raised: #1c1c20;
+  --color-surface-sunken: #101013;
+  --color-border: #26262c;
+  --color-border-strong: #34343c;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+
+  --color-text: #e2e8f0;
+  --color-text-secondary: #a1a1aa;
+  --color-text-subtle: #71717a;
+  --color-text-inverse: #0a0a0a;
+
+  --color-accent: var(--brand-red);
+  --color-accent-hover: var(--brand-red-bright);
+  --color-accent-text: #ff5247;
+  --color-accent-soft: rgba(210, 0, 11, 0.14);
+  --color-on-accent: #ffffff;
+  --color-gold: var(--brand-gold);
+  --color-gold-soft: rgba(220, 185, 73, 0.14);
+
+  /* Status hues are deliberately distinct from brand red: critical leans rose, not orange-red. */
+  --color-status-normal: #22c55e;
+  --color-status-elevated: #eab308;
+  --color-status-critical: #f43f5e;
+  --color-status-info: #60a5fa;
+  --color-status-normal-soft: rgba(34, 197, 94, 0.14);
+  --color-status-elevated-soft: rgba(234, 179, 8, 0.14);
+  --color-status-critical-soft: rgba(244, 63, 94, 0.15);
+  --color-status-info-soft: rgba(96, 165, 250, 0.14);
+
+  --color-skeleton: #1f1f24;
+  --color-skeleton-shine: #2a2a31;
+  --color-focus: #ff5247;
+
+  --chart-grid: #232329;
+  --chart-axis: #71717a;
+  --chart-1: #d2000b;
+  --chart-2: #dcb949;
+  --chart-3: #60a5fa;
+  --heatmap-empty: #18181c;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Light theme ------------------------------------------------------------------------------- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f3f3f5;
+  --color-surface: #fbfbfc;
+  --color-surface-raised: #f0f0f3;
+  --color-surface-sunken: #ebebef;
+  --color-border: #e2e2e7;
+  --color-border-strong: #cfcfd6;
+  --color-overlay: rgba(10, 10, 10, 0.4);
+
+  --color-text: #141010;
+  --color-text-secondary: #52525b;
+  --color-text-subtle: #71717a;
+  --color-text-inverse: #fafafa;
+
+  --color-accent: var(--brand-red);
+  --color-accent-hover: var(--brand-red-deep);
+  --color-accent-text: #b8000a;
+  --color-accent-soft: rgba(210, 0, 11, 0.08);
+  --color-on-accent: #ffffff;
+  --color-gold: #a8861f;
+  --color-gold-soft: rgba(220, 185, 73, 0.18);
+
+  --color-status-normal: #15803d;
+  --color-status-elevated: #a16207;
+  --color-status-critical: #e11d48;
+  --color-status-info: #2563eb;
+  --color-status-normal-soft: rgba(21, 128, 61, 0.1);
+  --color-status-elevated-soft: rgba(202, 138, 4, 0.14);
+  --color-status-critical-soft: rgba(225, 29, 72, 0.1);
+  --color-status-info-soft: rgba(37, 99, 235, 0.1);
+
+  --color-skeleton: #e7e7ec;
+  --color-skeleton-shine: #f2f2f5;
+  --color-focus: #d2000b;
+
+  --chart-grid: #e6e6eb;
+  --chart-axis: #71717a;
+  --chart-1: #d2000b;
+  --chart-2: #b8941f;
+  --chart-3: #2563eb;
+  --heatmap-empty: #ececf0;
+
+  --shadow-card: 0 1px 2px rgba(20, 16, 16, 0.04), 0 8px 24px -14px rgba(20, 16, 16, 0.18);
+  --shadow-pop: 0 18px 48px -12px rgba(20, 16, 16, 0.25);
 }

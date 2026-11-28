@@ -39,6 +39,7 @@
 | [0013](adr/0013-openapi-from-contracts.md) | OpenAPI from contracts |
 | [0014](adr/0014-anomaly-rule-semantics.md) | Anomaly rule semantics |
 | [0015](adr/0015-activity-events-outbox.md) | Activity events outbox |
+| [0016](adr/0016-design-system-and-theming.md) | Design system, brand identity and theming |
 
 ## Glossary
 

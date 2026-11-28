@@ -78,6 +78,14 @@ export default [
     },
   },
   {
+    files: ['frontend/public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
+  },
+  {
     files: [
       '**/tests/**/*.{js,mjs}',
       '**/test/**/*.{js,mjs}',

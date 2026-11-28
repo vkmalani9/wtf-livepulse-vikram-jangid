@@ -1,0 +1,61 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live {
+  color: var(--color-status-normal);
+}
+
+.live .dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: pulse 1.6s var(--easing-standard) infinite;
+}
+
+.connecting {
+  color: var(--color-status-elevated);
+}
+
+.connecting .dot {
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.offline {
+  color: var(--color-status-critical);
+}
+
+.label {
+  color: var(--color-text-secondary);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}

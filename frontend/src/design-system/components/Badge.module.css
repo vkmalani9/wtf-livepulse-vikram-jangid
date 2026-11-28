@@ -1,0 +1,88 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.neutral {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.gold {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+}
+
+.normal {
+  background: var(--color-status-normal-soft);
+  color: var(--color-status-normal);
+}
+
+.elevated {
+  background: var(--color-status-elevated-soft);
+  color: var(--color-status-elevated);
+}
+
+.critical {
+  background: var(--color-status-critical-soft);
+  color: var(--color-status-critical);
+}
+
+.info {
+  background: var(--color-status-info-soft);
+  color: var(--color-status-info);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.count_accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.count_neutral {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}

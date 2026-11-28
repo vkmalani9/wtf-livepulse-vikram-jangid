@@ -1,0 +1,123 @@
+.panel {
+  overflow: hidden;
+}
+
+.header {
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr {
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface-raised);
+}
+
+.selected {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.table tbody tr.selected:hover {
+  background: var(--color-accent-soft);
+}
+
+.rank {
+  width: 40px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th.num {
+  text-align: right;
+}
+
+.of {
+  color: var(--color-text-subtle);
+}
+
+.barCol {
+  width: 34%;
+}
+
+.barCell {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.barCell > span {
+  justify-self: end;
+}
+
+.gymButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gymName {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.gymButton:hover .gymName {
+  color: var(--color-accent-text);
+}
+
+.city {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.none {
+  color: var(--color-text-subtle);
+}

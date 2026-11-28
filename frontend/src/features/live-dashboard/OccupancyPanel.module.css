@@ -1,0 +1,72 @@
+.panel {
+  min-height: 260px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.count {
+  font-size: 64px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.capacity {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pct {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.normal {
+  color: var(--color-status-normal);
+}
+
+.elevated {
+  color: var(--color-status-elevated);
+}
+
+.critical {
+  color: var(--color-status-critical);
+}
+
+.scale {
+  position: relative;
+  height: 16px;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-subtle);
+}
+
+.scaleMark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.breach {
+  color: var(--color-status-critical);
+  transform: translateX(-10%);
+}
