@@ -39,6 +39,7 @@ export function Sidebar({ unreadAnomalies }) {
                     <CountBadge
                       count={unreadAnomalies}
                       label={`${unreadAnomalies} unread anomalies`}
+                      testId="nav-anomaly-badge"
                     />
                   ) : null;
                 return (

@@ -1,16 +1,11 @@
-import { Gauge, SlidersHorizontal } from 'lucide-react';
-import { ModulePlaceholder } from './ModulePlaceholder.jsx';
-
-const PANELS = [
-  {
-    title: 'Simulation engine',
-    eyebrow: 'Start · pause · speed · reset',
-    icon: <SlidersHorizontal />,
-  },
-  { title: 'Engine status', eyebrow: 'Live throughput', icon: <Gauge /> },
-];
+import { PanelBoundary } from '../design-system/index.js';
+import { SimulatorConsole } from '../features/simulator/SimulatorConsole.jsx';
 
 /** Simulator Controls route. */
 export function SimulatorPage() {
-  return <ModulePlaceholder panels={PANELS} />;
+  return (
+    <PanelBoundary title="Simulator controls">
+      <SimulatorConsole />
+    </PanelBoundary>
+  );
 }

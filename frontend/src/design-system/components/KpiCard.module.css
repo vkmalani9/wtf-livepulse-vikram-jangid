@@ -51,6 +51,9 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .trailing {

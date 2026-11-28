@@ -24,7 +24,12 @@ export const useUiStore = create(
     (set) => ({
       theme: 'dark',
       sidebarCollapsed: false,
-      setTheme: (theme) => set({ theme }),
+      setTheme: (theme) => {
+        // Applied synchronously so components re-rendering for the new theme already read the
+        // new token values (charts resolve colours from CSS variables during render).
+        document.documentElement.setAttribute('data-theme', theme);
+        set({ theme });
+      },
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
     }),
     {

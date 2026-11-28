@@ -27,14 +27,18 @@ export function Badge({ tone = 'neutral', dot = false, icon, children }) {
 /**
  * Numeric counter, e.g. unread anomalies in the navigation.
  *
- * @param {{ count: number, label: string, tone?: 'accent' | 'neutral' }} props
+ * @param {{ count: number, label: string, tone?: 'accent' | 'neutral', testId?: string }} props
  */
-export function CountBadge({ count, label, tone = 'accent' }) {
+export function CountBadge({ count, label, tone = 'accent', testId }) {
   if (count <= 0) {
     return null;
   }
   return (
-    <span className={`${styles.count} ${styles[`count_${tone}`]}`} aria-label={label}>
+    <span
+      className={`${styles.count} ${styles[`count_${tone}`]}`}
+      aria-label={label}
+      data-testid={testId}
+    >
       {count > 99 ? '99+' : count}
     </span>
   );

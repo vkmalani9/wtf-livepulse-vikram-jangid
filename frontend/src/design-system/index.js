@@ -3,6 +3,8 @@ export { Badge, CountBadge } from './components/Badge.jsx';
 export { Button, IconButton } from './components/Button.jsx';
 export { CapacityBar } from './components/CapacityBar.jsx';
 export { Card, CardHeader } from './components/Card.jsx';
+export { ConfirmDialog } from './components/ConfirmDialog.jsx';
+export { PanelBoundary } from './components/PanelBoundary.jsx';
 export { KpiCard } from './components/KpiCard.jsx';
 export { LiveIndicator } from './components/LiveIndicator.jsx';
 export { EmptyState, PanelError } from './components/PanelState.jsx';

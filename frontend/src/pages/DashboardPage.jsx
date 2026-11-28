@@ -1,22 +1,34 @@
+import { Card, PanelBoundary, PanelError } from '../design-system/index.js';
 import { DashboardView } from '../features/live-dashboard/DashboardView.jsx';
+import { useGymData } from '../hooks/useGymData.js';
 import { useConnectionStore } from '../store/connection.js';
-import { useGymsStore } from '../store/gyms.js';
 
-/**
- * Live Dashboard route. Panels show skeletons until the live data model is available; the
- * model is assembled from the gym, feed and anomaly stores once the data layer is connected.
- */
+/** Live Dashboard route: the operations view, driven entirely by live stores. */
 export function DashboardPage() {
   const connection = useConnectionStore((state) => state.status);
-  const selectedGymId = useGymsStore((state) => state.selectedGymId);
-  const selectGym = useGymsStore((state) => state.selectGym);
+  const { model, loading, error, retry, selectedGymId, selectGym } = useGymData();
+
+  if (error && !model) {
+    return (
+      <Card>
+        <PanelError
+          title="Live operations data is unavailable"
+          message={`${error} The dashboard reconnects automatically; you can also retry now.`}
+          onRetry={() => void retry()}
+        />
+      </Card>
+    );
+  }
+
   return (
-    <DashboardView
-      model={null}
-      loading
-      connection={connection}
-      selectedGymId={selectedGymId}
-      onSelectGym={selectGym}
-    />
+    <PanelBoundary title="Live dashboard">
+      <DashboardView
+        model={model}
+        loading={loading && !model}
+        connection={connection}
+        selectedGymId={selectedGymId}
+        onSelectGym={selectGym}
+      />
+    </PanelBoundary>
   );
 }

@@ -75,4 +75,8 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 | B-06 | Folder layout | Layered by the specification's folder names (routes, controllers, services, repositories, domain, jobs, websocket) | ADR-0001 amendment |
 | B-07 | OpenAPI generation (P3.7) | Moved to P7 with the documentation work; contracts remain the source of truth meanwhile | DEVELOPMENT_PLAN |
 | B-08 | Vite dev server origin | `http://localhost:5173` added to the default WebSocket/CORS allow-list for local development | `.env.example`, config |
+| B-10 | Network summary in the UI | Derived in the browser from the live per-gym figures rather than fetched, so the summary bar can never disagree with the gym rows; `/api/summary` remains for other consumers | `useGymData` |
+| B-11 | Error boundaries without class components | `react-error-boundary` provides the boundary; application code stays function-only per the spec | PanelBoundary |
+| B-12 | Live indicator semantics | Green only after the server's HELLO; red whenever the socket is closed, including during automatic reconnects | realtime-protocol, `connection.js` |
+| B-13 | Analytics freshness | Refetched on gym or range change and on demand (Refresh); no timed refetching anywhere in the client | `useAnalytics` |
 | B-09 | Response fields the dashboard needs beyond the spec's minimum | Added `today_payments` and `active_anomalies` to gym rows, `revenue.payments` to the live snapshot, and capacity, payment and severity totals to the summary | api-contract |
