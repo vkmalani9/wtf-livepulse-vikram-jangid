@@ -7,7 +7,7 @@ describe('loadConfig', () => {
     const config = loadConfig(BASE_ENV);
     expect(config.port).toBe(3001);
     expect(config.env).toBe('development');
-    expect(config.allowedOrigins).toEqual(['http://localhost:3000']);
+    expect(config.allowedOrigins).toEqual(['http://localhost:3000', 'http://localhost:5173']);
     expect(config.anomalies.demoHours).toBe('off');
     expect(config.log).toEqual({ level: 'info', format: 'json' });
   });

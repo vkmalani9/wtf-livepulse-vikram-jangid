@@ -36,8 +36,8 @@ Base path `/api`, JSON only (`Content-Type: application/json; charset=utf-8`). S
 Response `200`: `GymSummary[]`, ordered by name.
 ```json
 [{ "id": "uuid", "name": "WTF Gyms — Bandra West", "city": "Mumbai", "capacity": 300,
-   "current_occupancy": 276, "capacity_pct": 92.0, "today_revenue": 11999.00, "status": "active",
-   "opens_at": "05:00", "closes_at": "23:00" }]
+   "current_occupancy": 276, "capacity_pct": 92.0, "today_revenue": 11999.00, "today_payments": 1,
+   "active_anomalies": 1, "status": "active", "opens_at": "05:00", "closes_at": "23:00" }]
 ```
 Implementation: one statement joining `gyms` with grouped open-session counts (partial index) and grouped today's revenue (covering index). No N+1. Budget < 5 ms.
 
@@ -46,7 +46,7 @@ Response `200`: `GymLiveSnapshot`
 ```json
 { "gym": { "id": "…", "name": "…", "city": "…", "capacity": 300, "status": "active", "opens_at": "05:00", "closes_at": "23:00" },
   "occupancy": { "current": 276, "capacity_pct": 92.0, "level": "critical" },
-  "revenue": { "today": 11999.00 },
+  "revenue": { "today": 11999.00, "payments": 1 },
   "recent_events": [{ "event_id": 1042, "type": "CHECKIN", "member_name": "Priya Mehta", "gym_name": "…", "amount": null, "occurred_at": "…" }],
   "active_anomalies": [{ "id": "…", "type": "capacity_breach", "severity": "critical", "message": "…", "detected_at": "…", "dismissed": false }],
   "as_of": "…" }
@@ -91,8 +91,8 @@ Body `{ "speed": 1 | 5 | 10 }` (anything else → 400). `200` `{ "status": "runn
 | Method | Path | Purpose | Response |
 |---|---|---|---|
 | GET | `/api/events/recent?limit=20&gym_id=` | Feed on initial load and after resync (M-05) | `ActivityEvent[]`, newest first, `limit ≤ 20` |
-| GET | `/api/summary` | All-gym summary bar (S-06) | `{ total_checked_in, total_today_revenue, active_anomalies, busiest_gym: { id, name, capacity_pct } }` |
-| GET | `/api/simulator/status` | Control panel state after reload | `{ status: 'running'|'paused', speed, started_at }` |
+| GET | `/api/summary` | All-gym summary bar (S-06) | `{ total_checked_in, total_capacity, total_today_revenue, total_today_payments, active_anomalies, anomalies_by_severity: { critical, warning }, busiest_gym: { id, name, capacity_pct } }` |
+| GET | `/api/simulator/status` | Control panel state after reload | `{ status: 'running'|'paused', speed, started_at, last_error }` |
 | GET | `/livez` | Process liveness | `200 { status: 'ok' }` |
 | GET | `/readyz` | Readiness: DB reachable, seed applied, LISTEN active | `200` or `503` with failing checks |
 | GET | `/api/docs`, `/api/openapi.json` | API documentation | Swagger UI / JSON |

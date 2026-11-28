@@ -26,6 +26,8 @@ export const GymSummary = GymIdentity.extend({
   current_occupancy: z.number().int().nonnegative(),
   capacity_pct: Percentage,
   today_revenue: Money,
+  today_payments: z.number().int().nonnegative(),
+  active_anomalies: z.number().int().nonnegative(),
 }).strict();
 
 export const GymSummaryList = z.array(GymSummary);
@@ -67,7 +69,7 @@ export const GymLiveSnapshot = z
         level: z.enum(OCCUPANCY_LEVELS),
       })
       .strict(),
-    revenue: z.object({ today: Money }).strict(),
+    revenue: z.object({ today: Money, payments: z.number().int().nonnegative() }).strict(),
     recent_events: z.array(ActivityEvent),
     active_anomalies: z.array(ActiveAnomalyBrief),
     as_of: IsoDateTime,

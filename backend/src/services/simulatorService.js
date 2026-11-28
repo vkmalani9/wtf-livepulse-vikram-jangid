@@ -1,0 +1,121 @@
+import { SIMULATOR_SETTINGS } from '@livepulse/contracts';
+import { planTick } from '../domain/simulation.js';
+
+/**
+ * @typedef {object} SimulatorState
+ * @property {'running' | 'paused'} status
+ * @property {1 | 5 | 10} speed
+ * @property {string | null} startedAt
+ * @property {string | null} lastError
+ */
+
+/**
+ * Simulation engine control and tick execution.
+ *
+ * State lives in this process. The scheduler runs ticks only on the instance holding the job
+ * leadership lock, so a single engine drives the database at any time.
+ *
+ * @param {object} deps
+ * @param {ReturnType<typeof import('../repositories/simulatorRepository.js').createSimulatorRepository>} deps.simulator
+ * @param {import('pino').Logger} deps.logger
+ * @param {() => Promise<void>} deps.afterReset Maintenance after a reset (statistics, detection).
+ * @param {(state: SimulatorState) => void} [deps.onStateChange]
+ * @param {() => number} [deps.random]
+ */
+export function createSimulatorService({
+  simulator,
+  logger,
+  afterReset,
+  onStateChange = () => undefined,
+  random = Math.random,
+}) {
+  /** @type {SimulatorState} */
+  let state = { status: 'paused', speed: 1, startedAt: null, lastError: null };
+  let consecutiveFailures = 0;
+
+  /** @param {Partial<SimulatorState>} changes */
+  const update = (changes) => {
+    state = { ...state, ...changes };
+    onStateChange(state);
+    return state;
+  };
+
+  return {
+    /** @returns {SimulatorState} */
+    status() {
+      return state;
+    },
+
+    /**
+     * Starts the engine, or changes speed while running. Idempotent.
+     *
+     * @param {1 | 5 | 10} speed
+     */
+    start(speed) {
+      consecutiveFailures = 0;
+      logger.info({ speed }, 'simulator running');
+      return update({
+        status: 'running',
+        speed,
+        startedAt: state.status === 'running' ? state.startedAt : new Date().toISOString(),
+        lastError: null,
+      });
+    },
+
+    stop() {
+      if (state.status === 'running') {
+        logger.info('simulator paused');
+      }
+      return update({ status: 'paused' });
+    },
+
+    /** Stops the engine and restores the post-seed state; history is preserved. */
+    async reset() {
+      update({ status: 'paused' });
+      const summary = await simulator.resetToBaseline();
+      logger.info({ ...summary }, 'simulator reset to baseline');
+      await afterReset();
+      return summary;
+    },
+
+    /**
+     * Executes one tick when running. A run of consecutive failures pauses the engine with the
+     * reason, instead of retrying a broken operation every two seconds indefinitely.
+     */
+    async tick() {
+      if (state.status !== 'running') {
+        return null;
+      }
+      try {
+        const gyms = await simulator.gymStates();
+        const plan = planTick({
+          gyms: gyms.map((gym) => ({
+            id: gym.id,
+            name: gym.name,
+            capacity: gym.capacity,
+            opensAt: gym.opens_at,
+            closesAt: gym.closes_at,
+            occupancy: gym.occupancy,
+          })),
+          now: new Date(),
+          speed: state.speed,
+          random,
+        });
+        const outcome = await simulator.applyTick(plan);
+        consecutiveFailures = 0;
+        logger.debug({ ...outcome, offPeak: plan.offPeak }, 'simulator tick');
+        return outcome;
+      } catch (error) {
+        consecutiveFailures += 1;
+        logger.error({ err: error, consecutiveFailures }, 'simulator tick failed');
+        if (consecutiveFailures >= SIMULATOR_SETTINGS.maxConsecutiveFailures) {
+          update({
+            status: 'paused',
+            lastError: error instanceof Error ? error.message : 'simulator tick failed',
+          });
+        }
+        return null;
+      }
+    },
+  };
+}

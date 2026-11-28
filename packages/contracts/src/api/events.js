@@ -19,8 +19,13 @@ export const RecentEventsQuery = z
 export const OperationsSummary = z
   .object({
     total_checked_in: z.number().int().nonnegative(),
+    total_capacity: z.number().int().nonnegative(),
     total_today_revenue: Money,
+    total_today_payments: z.number().int().nonnegative(),
     active_anomalies: z.number().int().nonnegative(),
+    anomalies_by_severity: z
+      .object({ critical: z.number().int().nonnegative(), warning: z.number().int().nonnegative() })
+      .strict(),
     busiest_gym: z
       .object({ id: Uuid, name: z.string(), capacity_pct: Percentage })
       .strict()

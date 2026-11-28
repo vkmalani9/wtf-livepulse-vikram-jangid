@@ -49,12 +49,24 @@ export const ANOMALY_LIFECYCLE = Object.freeze({
 
 export const SIMULATOR_SETTINGS = Object.freeze({
   tickIntervalMs: 2_000,
+  /**
+   * Simulated gym minutes represented by one tick at 1×. Real gym traffic is roughly one arrival
+   * per gym every few minutes, so the simulator compresses time to make every tick eventful
+   * while keeping the hourly and weekday shape of the traffic model.
+   */
+  simulatedMinutesPerTick: 1,
   sessionMinMinutes: 45,
   sessionMaxMinutes: 90,
-  /** Lower bound on expected arrivals per gym per tick so a running simulator is never silent. */
+  /** Lower bound on expected arrivals per open gym per tick so a running simulator is never silent. */
   minimumArrivalsPerTick: 0.15,
+  /** Share of a gym's open sessions that may check out in one tick, which smooths departures. */
+  maxCheckoutShare: 0.05,
+  /** Minimum departures allowed per gym per tick once sessions are due. */
+  minCheckoutsPerTick: 1,
   /** Probability per gym per tick (at 1×) that a renewal payment is recorded. */
   paymentProbabilityPerTick: 0.02,
+  /** Members absent longer than this are left out of simulated arrivals, keeping churn intact. */
+  churnExclusionDays: 40,
   maxConsecutiveFailures: 5,
 });
 

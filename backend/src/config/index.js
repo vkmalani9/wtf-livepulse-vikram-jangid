@@ -12,7 +12,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   DATABASE_URL: z.string().url(),
   ADMIN_DATABASE_URL: z.string().url().optional(),
-  ALLOWED_ORIGINS: csv.default('http://localhost:3000'),
+  ALLOWED_ORIGINS: csv.default('http://localhost:3000,http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   LOG_FORMAT: z.enum(['json', 'pretty']).default('json'),
   ANOMALY_DEMO_HOURS: z.enum(['off', 'always']).default('off'),

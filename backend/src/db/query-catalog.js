@@ -131,6 +131,31 @@ export const HOT_PATH_QUERIES = Object.freeze([
            ORDER BY last_checkin_at`,
     params: (/** @type {CatalogContext} */ { gymId }) => [gymId],
   },
+  {
+    id: 'H8',
+    name: 'Simulator due check-outs',
+    sql: `SELECT id, gym_id FROM checkins
+           WHERE checked_out IS NULL AND checked_in < NOW() - INTERVAL '90 seconds'`,
+    params: () => [],
+  },
+  {
+    id: 'H9',
+    name: 'Gym directory with live occupancy and revenue',
+    sql: `SELECT g.id, COALESCE(o.open_sessions, 0), COALESCE(r.revenue, 0)
+            FROM gyms g
+            LEFT JOIN (SELECT gym_id, COUNT(*) AS open_sessions
+                         FROM checkins WHERE checked_out IS NULL GROUP BY gym_id) o ON o.gym_id = g.id
+            LEFT JOIN (SELECT gym_id, SUM(amount) AS revenue
+                         FROM payments WHERE paid_at >= CURRENT_DATE GROUP BY gym_id) r ON r.gym_id = g.id`,
+    params: () => [],
+  },
+  {
+    id: 'H10',
+    name: 'Occupancy for a batch of gyms (realtime enrichment)',
+    sql: `SELECT gym_id, COUNT(*) FROM checkins
+           WHERE checked_out IS NULL AND gym_id = ANY($1::uuid[]) GROUP BY gym_id`,
+    params: (/** @type {CatalogContext} */ { gymId }) => [[gymId]],
+  },
 ]);
 
 /** Tables whose sequential scan is never acceptable. */
