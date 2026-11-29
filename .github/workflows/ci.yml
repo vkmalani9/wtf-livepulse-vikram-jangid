@@ -28,6 +28,8 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test --workspace @livepulse/contracts
+      - name: Frontend unit and component tests
+        run: npm run test --workspace @livepulse/frontend
       - name: Start PostgreSQL for integration tests
         run: docker compose up -d --wait db
       - name: Backend unit and integration tests with coverage thresholds
