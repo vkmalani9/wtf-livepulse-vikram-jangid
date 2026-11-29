@@ -1,9 +1,28 @@
-import { REALTIME_PATH, REALTIME_TIMINGS, ServerMessage } from '@livepulse/contracts/realtime';
+import { REALTIME_PATH, REALTIME_TIMINGS } from '@livepulse/contracts/realtime/constants';
 
 /**
  * @typedef {'live' | 'connecting' | 'offline'} ConnectionStatus
- * @typedef {import('zod').infer<typeof ServerMessage>} ServerMessageType
+ * @typedef {typeof import('@livepulse/contracts/realtime').ServerMessage} ServerMessageSchema
+ * @typedef {import('zod').infer<ServerMessageSchema>} ServerMessageType
  */
+
+/*
+ * The message schema (and the validation library behind it) is a separate chunk. Its download
+ * starts as soon as this module is evaluated, in parallel with the first render and the initial
+ * REST requests, instead of adding to the entry bundle; sockets open once it is available.
+ */
+/** @type {Promise<ServerMessageSchema> | null} */
+let schemaPromise = null;
+const loadServerMessageSchema = () => {
+  schemaPromise ??= import('@livepulse/contracts/realtime')
+    .then((module) => module.ServerMessage)
+    .catch((error) => {
+      schemaPromise = null;
+      throw error;
+    });
+  return schemaPromise;
+};
+loadServerMessageSchema().catch(() => undefined);
 
 /**
  * Self-healing WebSocket connection to the live stream.
@@ -12,7 +31,8 @@ import { REALTIME_PATH, REALTIME_TIMINGS, ServerMessage } from '@livepulse/contr
  * link before data can flow. Reconnects use exponential backoff with full jitter (0.5 s doubling
  * to 15 s). Browsers cannot observe protocol pings, so a watchdog closes the socket when neither
  * a message nor the 25-second application heartbeat has arrived for 60 seconds. Every message
- * is validated against the shared contract; anything else is ignored.
+ * is validated against the shared contract; anything else is ignored. The socket opens only
+ * once the contract schema has loaded, so no message is ever accepted unvalidated.
  *
  * @param {object} handlers
  * @param {(message: ServerMessageType) => void} handlers.onMessage
@@ -32,6 +52,8 @@ export function createRealtimeConnection({
   let reconnectTimer;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let watchdog;
+  /** @type {ServerMessageSchema | null} */
+  let serverMessage = null;
 
   const url = () => {
     const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
@@ -59,6 +81,20 @@ export function createRealtimeConnection({
     if (stopped) {
       return;
     }
+    if (!serverMessage) {
+      loadServerMessageSchema().then(
+        (schema) => {
+          serverMessage = schema;
+          connect();
+        },
+        () => {
+          onStatus('offline');
+          scheduleReconnect();
+        },
+      );
+      return;
+    }
+    const schema = serverMessage;
     const current = createSocket(url());
     socket = current;
 
@@ -71,7 +107,7 @@ export function createRealtimeConnection({
       armWatchdog();
       let parsed;
       try {
-        parsed = ServerMessage.safeParse(JSON.parse(String(event.data)));
+        parsed = schema.safeParse(JSON.parse(String(event.data)));
       } catch {
         return;
       }

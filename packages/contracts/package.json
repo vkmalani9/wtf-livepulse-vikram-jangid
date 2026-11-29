@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.js",
     "./api": "./src/api/index.js",
-    "./realtime": "./src/realtime/index.js"
+    "./realtime": "./src/realtime/index.js",
+    "./realtime/constants": "./src/realtime/constants.js"
   },
   "scripts": {
     "test": "node --test"
