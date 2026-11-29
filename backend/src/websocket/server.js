@@ -29,9 +29,23 @@ const CLOSE_TRY_AGAIN_LATER = 1013;
  * @param {import('pino').Logger} deps.logger
  * @param {readonly string[]} deps.allowedOrigins
  * @param {() => Promise<Record<string, unknown>>} deps.hello Fields of the HELLO message.
+ * @param {object} [deps.limits] Operating limits; the defaults are the production values.
+ * @param {number} [deps.limits.maxClients]
+ * @param {number} [deps.limits.maxBufferedBytes] Backlog beyond which a client is shed.
+ * @param {number} [deps.limits.heartbeatIntervalMs]
  * @returns {RealtimeServer}
  */
-export function createRealtimeServer({ httpServer, logger, allowedOrigins, hello }) {
+export function createRealtimeServer({
+  httpServer,
+  logger,
+  allowedOrigins,
+  hello,
+  limits: {
+    maxClients = MAX_CLIENTS,
+    maxBufferedBytes = MAX_BUFFERED_BYTES,
+    heartbeatIntervalMs = REALTIME_TIMINGS.heartbeatIntervalMs,
+  } = {},
+}) {
   const allowed = new Set(allowedOrigins);
   const wss = new WebSocketServer({
     noServer: true,
@@ -63,7 +77,7 @@ export function createRealtimeServer({ httpServer, logger, allowedOrigins, hello
       refuse(socket, 403, 'Forbidden');
       return;
     }
-    if (wss.clients.size >= MAX_CLIENTS) {
+    if (wss.clients.size >= maxClients) {
       refuse(socket, 503, 'Service Unavailable');
       return;
     }
@@ -98,7 +112,7 @@ export function createRealtimeServer({ httpServer, logger, allowedOrigins, hello
         ws.send(payload);
       }
     }
-  }, REALTIME_TIMINGS.heartbeatIntervalMs);
+  }, heartbeatIntervalMs);
   heartbeat.unref();
 
   return {
@@ -111,7 +125,7 @@ export function createRealtimeServer({ httpServer, logger, allowedOrigins, hello
         if (ws.readyState !== WebSocket.OPEN) {
           continue;
         }
-        if (ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+        if (ws.bufferedAmount > maxBufferedBytes) {
           ws.send(JSON.stringify(resyncRequiredMessage('client fell behind the live stream')));
           ws.close(CLOSE_TRY_AGAIN_LATER, 'slow consumer');
           continue;
