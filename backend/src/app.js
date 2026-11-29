@@ -26,6 +26,9 @@ const REQUEST_BODY_LIMIT = '10kb';
 export function createApp({ config, logger, readiness, modules = [], metrics }) {
   const app = express();
   app.disable('x-powered-by');
+  // API responses are live figures served with `Cache-Control: no-store`, so a validator would
+  // never be used; skipping it avoids hashing every response body.
+  app.disable('etag');
   // Requests arrive through the edge proxy; trusting exactly that hop makes rate limiting
   // key on the real client address without letting clients spoof X-Forwarded-For.
   app.set('trust proxy', config.trustProxyHops);

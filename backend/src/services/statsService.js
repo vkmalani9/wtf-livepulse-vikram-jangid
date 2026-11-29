@@ -110,12 +110,16 @@ export function createStatsService({ gyms, events, analytics, anomalies }) {
      */
     async gymAnalytics(id, dateRange) {
       const days = DATE_RANGE_DAYS[dateRange];
-      const [, heatmap, salesMix, churn] = await Promise.all([
-        requireGym(id),
+      const [heatmap, salesMix, churn] = await Promise.all([
         analytics.heatmap(id),
         analytics.salesMix(id, days),
         analytics.churnRisk(id, CHURN_RISK_RULE.highFromDays, CHURN_RISK_RULE.panelLimit),
       ]);
+      // Any row proves the gym exists; only an all-empty result needs the extra lookup that
+      // tells an unknown id (404) apart from a gym with no activity yet.
+      if (heatmap.length === 0 && salesMix.length === 0 && churn.length === 0) {
+        await requireGym(id);
+      }
 
       const revenueByPlan = PLAN_TYPES.map((planType) => {
         const rows = salesMix.filter((row) => row.plan_type === planType);

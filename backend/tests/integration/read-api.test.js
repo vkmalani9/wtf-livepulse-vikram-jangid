@@ -118,6 +118,27 @@ describe('GET /api/gyms/:id/analytics', () => {
     await request(context.app).get(`/api/gyms/${bandra}/analytics?dateRange=1y`).expect(400);
     await request(context.app).get(`/api/gyms/${bandra}/analytics?foo=bar`).expect(400);
   });
+
+  it('answers 404 for an unknown gym', async () => {
+    const response = await request(context.app)
+      .get('/api/gyms/00000000-0000-4000-8000-000000000000/analytics')
+      .expect(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('reports a known gym with no activity as empty panels rather than 404', async () => {
+    const [gym] = await context.sql(
+      `INSERT INTO gyms (name, city, capacity) VALUES ('WTF Gyms — Test Site', 'Pune', 100)
+       RETURNING id`,
+    );
+    try {
+      const { body } = await request(context.app).get(`/api/gyms/${gym.id}/analytics`).expect(200);
+      expect(body.heatmap).toEqual([]);
+      expect(body.churn_risk.total).toBe(0);
+    } finally {
+      await context.sql('DELETE FROM gyms WHERE id = $1', [gym.id]);
+    }
+  });
 });
 
 describe('GET /api/analytics/cross-gym', () => {
