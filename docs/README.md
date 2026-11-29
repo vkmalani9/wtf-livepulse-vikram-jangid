@@ -21,6 +21,7 @@
 | 15 | [data/data-dictionary.md](data/data-dictionary.md) | Column-level reference, roles |
 | 16 | [runbook.md](runbook.md) | Operating, diagnosing and verifying the stack |
 | 17 | [security/security-review.md](security/security-review.md) | Each security control with its evidence |
+| 18 | [quality/release-drill.md](quality/release-drill.md) | Clean-clone release drill results |
 | — | [gate0-comprehension.md](gate0-comprehension.md) | Original requirements inventory and findings |
 
 ## Architecture decision records
