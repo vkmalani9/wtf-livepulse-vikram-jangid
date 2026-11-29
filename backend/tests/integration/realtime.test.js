@@ -217,6 +217,38 @@ describe('realtime gateway', () => {
     expect(text).toMatch(/ws_connected_clients\{[^}]*\} \d+/);
   });
 
+  it('recovers when the database drops the listener, and tells clients to resync', async () => {
+    const client = await connect();
+    await client.next((message) => message.type === 'HELLO', 'HELLO');
+
+    const terminated = await context.sql(
+      `SELECT pg_terminate_backend(pid) AS ok FROM pg_stat_activity
+        WHERE datname = current_database() AND query = 'LISTEN livepulse_events'`,
+    );
+    expect(terminated.length).toBeGreaterThan(0);
+
+    const resync = await client.next(
+      (message) => message.type === 'RESYNC_REQUIRED' && /reconnected/.test(message.reason),
+      'RESYNC_REQUIRED after reconnect',
+    );
+    expect(ServerMessage.safeParse(resync).success).toBe(true);
+    await expect(gateway.readinessCheck()).resolves.toBeUndefined();
+
+    // Notifications flow again on the new connection.
+    const [gym] = await context.sql(`SELECT id FROM gyms WHERE name ILIKE '%Powai%'`);
+    await context.sql(
+      `INSERT INTO anomalies (gym_id, type, severity, message)
+       VALUES ($1, 'capacity_breach', 'critical', 'Listener recovery probe')`,
+      [gym.id],
+    );
+    await client.next(
+      (message) => message.type === 'ANOMALY_DETECTED' && message.gym_id === gym.id,
+      'ANOMALY_DETECTED after reconnect',
+    );
+    await context.sql(`DELETE FROM anomalies WHERE message = 'Listener recovery probe'`);
+    client.socket.close();
+  });
+
   it('reports listener readiness', async () => {
     await expect(gateway.readinessCheck()).resolves.toBeUndefined();
   });

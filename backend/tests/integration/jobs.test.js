@@ -2,7 +2,7 @@ import { SEED_VOLUMES } from '@livepulse/contracts';
 import { ensureSeeded, seedReadinessCheck } from '../../src/db/seeds/seed.js';
 import { anomalyDetectorJob } from '../../src/jobs/anomalyDetector.js';
 import { maintenanceJobs } from '../../src/jobs/maintenance.js';
-import { Scheduler } from '../../src/jobs/scheduler.js';
+import { JOB_LEADER_LOCK_KEY, Scheduler } from '../../src/jobs/scheduler.js';
 import { simulatorJob } from '../../src/jobs/simulator.js';
 import { silentLogger } from '../../src/platform/logger.js';
 import { waitFor } from '../support/assertions.js';
@@ -44,6 +44,33 @@ describe('Scheduler', () => {
     intervalMs: 50,
     run: async () => undefined,
     ...overrides,
+  });
+
+  it('survives losing its database session, pausing jobs until leadership is regained', async () => {
+    let runs = 0;
+    const scheduler = new Scheduler({
+      pool: context.database.app,
+      logger: silentLogger,
+      leadershipRetryMs: 100,
+    }).register(job({ run: async () => void (runs += 1) }));
+    await scheduler.start();
+    try {
+      expect(scheduler.leader).toBe(true);
+      // The session holding the advisory lock (key split into classid and objid).
+      await context.sql(
+        `SELECT pg_terminate_backend(pid) FROM pg_locks
+          WHERE locktype = 'advisory' AND granted
+            AND ((classid::bigint << 32) | objid::bigint) = $1`,
+        [JOB_LEADER_LOCK_KEY],
+      );
+      await waitFor(() => !scheduler.leader, { description: 'leadership released' });
+
+      await waitFor(() => scheduler.leader, { description: 'leadership regained' });
+      const before = runs;
+      await waitFor(() => runs > before + 1, { description: 'jobs running again' });
+    } finally {
+      await scheduler.stop();
+    }
   });
 
   it('runs jobs on start and on their interval while holding leadership', async () => {

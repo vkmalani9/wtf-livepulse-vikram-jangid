@@ -24,10 +24,11 @@ const STOP_WAIT_MS = 5_000;
  */
 export class Scheduler {
   /**
-   * @param {{ pool: import('pg').Pool, logger: import('pino').Logger, metrics?: import('../platform/metrics.js').Metrics }} deps
+   * @param {{ pool: import('pg').Pool, logger: import('pino').Logger, metrics?: import('../platform/metrics.js').Metrics, leadershipRetryMs?: number }} deps
    */
-  constructor({ pool, logger, metrics }) {
+  constructor({ pool, logger, metrics, leadershipRetryMs = LEADERSHIP_RETRY_MS }) {
     this.pool = pool;
+    this.leadershipRetryMs = leadershipRetryMs;
     this.logger = logger;
     this.metrics = metrics;
     /** @type {Array<JobDefinition & { running: boolean, timer?: NodeJS.Timeout }>} */
@@ -37,6 +38,7 @@ export class Scheduler {
     this.leaderClient = null;
     /** @type {NodeJS.Timeout | null} */
     this.leadershipTimer = null;
+    this.stopped = false;
   }
 
   /** @param {JobDefinition} job */
@@ -46,12 +48,10 @@ export class Scheduler {
   }
 
   async start() {
+    this.stopped = false;
     await this.#tryAcquireLeadership();
     if (!this.leader) {
-      this.leadershipTimer = setInterval(
-        () => void this.#tryAcquireLeadership(),
-        LEADERSHIP_RETRY_MS,
-      );
+      this.#retryLeadership();
     }
     for (const job of this.jobs) {
       job.timer = setInterval(() => void this.#run(job), job.intervalMs);
@@ -67,6 +67,7 @@ export class Scheduler {
   }
 
   async stop() {
+    this.stopped = true;
     if (this.leadershipTimer) clearInterval(this.leadershipTimer);
     for (const job of this.jobs) {
       if (job.timer) clearInterval(job.timer);
@@ -89,7 +90,15 @@ export class Scheduler {
     if (this.leader) {
       return;
     }
-    const client = await this.pool.connect();
+    /** @type {import('pg').PoolClient} */
+    let client;
+    try {
+      client = await this.pool.connect();
+    } catch (error) {
+      // Database unavailable; the retry timer tries again.
+      this.logger.warn({ err: error }, 'could not connect to acquire job leadership');
+      return;
+    }
     try {
       const { rows } = await client.query('SELECT pg_try_advisory_lock($1) AS acquired', [
         JOB_LEADER_LOCK_KEY,
@@ -100,9 +109,13 @@ export class Scheduler {
         return;
       }
       // The lock lives as long as this session, so the connection is held for the process life.
+      // A checked-out client has no pool error handler: if the database drops it, the error
+      // must be handled here or Node would treat it as unhandled and stop the process.
+      client.on('error', (error) => this.#loseLeadership(client, error));
       this.leaderClient = client;
       this.leader = true;
       if (this.leadershipTimer) clearInterval(this.leadershipTimer);
+      this.leadershipTimer = null;
       this.logger.info({ jobs: this.jobs.map((job) => job.name) }, 'background jobs started');
       for (const job of this.jobs.filter((candidate) => candidate.runOnStart)) {
         void this.#run(job);
@@ -111,6 +124,35 @@ export class Scheduler {
       client.release();
       this.logger.warn({ err: error }, 'could not acquire job leadership');
     }
+  }
+
+  #retryLeadership() {
+    if (this.leadershipTimer || this.stopped) {
+      return;
+    }
+    this.leadershipTimer = setInterval(
+      () => void this.#tryAcquireLeadership(),
+      this.leadershipRetryMs,
+    );
+    this.leadershipTimer.unref();
+  }
+
+  /**
+   * The session holding the advisory lock is gone, and the lock with it. Jobs pause (each run
+   * checks leadership) until the lock is acquired again on a new connection.
+   *
+   * @param {import('pg').PoolClient} client
+   * @param {Error} error
+   */
+  #loseLeadership(client, error) {
+    if (this.leaderClient !== client) {
+      return;
+    }
+    this.logger.warn({ err: error }, 'job leadership lost with the database connection; retrying');
+    this.leader = false;
+    this.leaderClient = null;
+    client.release(error);
+    this.#retryLeadership();
   }
 
   /** @param {JobDefinition & { running: boolean }} job */

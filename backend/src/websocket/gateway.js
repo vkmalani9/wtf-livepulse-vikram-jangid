@@ -259,8 +259,16 @@ export function createEventGateway({
     }
     reconnecting = true;
     listening = false;
-    client?.removeAllListeners();
+    const lost = client;
     client = null;
+    if (lost) {
+      // A dropped connection can emit further 'error' events after this one; with no listener
+      // attached, Node treats them as unhandled and terminates the process. Keep a sink
+      // attached and release the client.
+      lost.removeAllListeners();
+      lost.on('error', () => undefined);
+      lost.end().catch(() => undefined);
+    }
     logger.warn({ err: error }, 'realtime listener lost, reconnecting');
     retryWithBackoff(connect, {
       attempts: Number.POSITIVE_INFINITY,
