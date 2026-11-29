@@ -17,6 +17,9 @@ export function securityMiddleware({ allowedOrigins }) {
         directives: { 'frame-ancestors': ["'none'"] },
       },
       crossOriginResourcePolicy: { policy: 'same-origin' },
+      // Matches the edge (`X-Frame-Options: DENY`), so the API answers identically whether it
+      // is reached through the proxy or directly.
+      frameguard: { action: 'deny' },
     }),
     cors({
       origin: (origin, callback) => callback(null, !origin || allowed.has(origin)),

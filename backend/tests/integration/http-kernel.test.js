@@ -132,6 +132,7 @@ describe('HTTP kernel', () => {
     expect(response.headers['x-powered-by']).toBeUndefined();
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(response.headers['x-frame-options']).toBe('DENY');
   });
 
   it('allows CORS only for configured origins', async () => {
