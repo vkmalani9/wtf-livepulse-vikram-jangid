@@ -22,6 +22,7 @@ import { planTick } from '../domain/simulation.js';
  * @param {(state: SimulatorState) => void} [deps.onStateChange]
  * @param {() => void} [deps.requestTick] Asks the scheduler for an immediate tick.
  * @param {() => number} [deps.random]
+ * @param {import('../platform/metrics.js').Metrics} [deps.metrics]
  */
 export function createSimulatorService({
   simulator,
@@ -30,6 +31,7 @@ export function createSimulatorService({
   onStateChange = () => undefined,
   requestTick = () => undefined,
   random = Math.random,
+  metrics,
 }) {
   /** @type {SimulatorState} */
   let state = { status: 'paused', speed: 1, startedAt: null, lastError: null };
@@ -112,6 +114,7 @@ export function createSimulatorService({
         });
         const outcome = await simulator.applyTick(plan);
         consecutiveFailures = 0;
+        metrics?.countSimulatorTick(outcome);
         logger.debug({ ...outcome, offPeak: plan.offPeak }, 'simulator tick');
         return outcome;
       } catch (error) {

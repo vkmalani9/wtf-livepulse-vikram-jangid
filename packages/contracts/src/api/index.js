@@ -4,3 +4,4 @@ export * from './analytics.js';
 export * from './anomalies.js';
 export * from './simulator.js';
 export * from './events.js';
+export * from './endpoints.js';

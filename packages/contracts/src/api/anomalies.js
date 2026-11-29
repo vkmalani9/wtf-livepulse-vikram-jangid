@@ -21,7 +21,8 @@ const IncludeList = z
         .filter(Boolean),
     ),
   ])
-  .pipe(z.array(z.enum(ANOMALY_LIST_INCLUDES)));
+  .pipe(z.array(z.enum(ANOMALY_LIST_INCLUDES)))
+  .describe(`Comma-separated list of: ${ANOMALY_LIST_INCLUDES.join(', ')}`);
 
 /** Query of `GET /api/anomalies`. */
 export const AnomaliesQuery = z

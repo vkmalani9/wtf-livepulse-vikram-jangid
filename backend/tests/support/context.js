@@ -5,6 +5,7 @@ import { createDatabase } from '../../src/db/pool.js';
 import { ensureSeeded } from '../../src/db/seeds/seed.js';
 import { ReadinessRegistry } from '../../src/platform/health.js';
 import { silentLogger } from '../../src/platform/logger.js';
+import { createMetrics } from '../../src/platform/metrics.js';
 import { testConnectionStrings } from './database.js';
 
 /**
@@ -25,7 +26,12 @@ export async function createTestContext({ demoHours = 'off' } = {}) {
   const database = createDatabase({ config: config.database, logger: silentLogger });
   await ensureSeeded({ database, logger: silentLogger });
 
-  const container = createContainer({ config, logger: silentLogger, database });
+  const metrics = createMetrics();
+  const container = createContainer({ config, logger: silentLogger, database, metrics });
+  metrics.bindSources({
+    pools: { app: database.app, admin: database.admin },
+    activeAnomalies: container.repositories.anomalies.activeBreakdown,
+  });
   const readiness = new ReadinessRegistry();
   readiness.register('database', database.ping);
   const app = createApp({
@@ -33,12 +39,14 @@ export async function createTestContext({ demoHours = 'off' } = {}) {
     logger: silentLogger,
     readiness,
     modules: container.routeModules,
+    metrics,
   });
 
   return {
     config,
     database,
     container,
+    metrics,
     app,
     /** Runs a statement as the owner role and returns its rows. @param {string} sql @param {unknown[]} [params] */
     async sql(sql, params = []) {

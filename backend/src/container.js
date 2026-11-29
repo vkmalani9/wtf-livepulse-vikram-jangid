@@ -28,8 +28,9 @@ import { resyncRequiredMessage, simulatorStateMessage } from './websocket/messag
  * @param {import('./config/index.js').AppConfig} deps.config
  * @param {import('pino').Logger} deps.logger
  * @param {import('./db/pool.js').Database} deps.database
+ * @param {import('./platform/metrics.js').Metrics} [deps.metrics]
  */
-export function createContainer({ config, logger, database }) {
+export function createContainer({ config, logger, database, metrics }) {
   /** @type {import('./websocket/server.js').RealtimeServer | null} */
   let realtime = null;
   /** @param {object[]} messages */
@@ -54,6 +55,7 @@ export function createContainer({ config, logger, database }) {
   const simulatorService = createSimulatorService({
     simulator: repositories.simulator,
     logger,
+    metrics,
     onStateChange: (state) => publish([simulatorStateMessage(state)]),
     requestTick: () => void scheduler?.runNow(SIMULATOR_JOB),
     afterReset: async () => {

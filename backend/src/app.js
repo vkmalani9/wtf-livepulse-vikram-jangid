@@ -5,7 +5,9 @@ import { apiRateLimits } from './platform/http/rate-limit.js';
 import { requestContext } from './platform/http/request-context.js';
 import { requestLogger } from './platform/http/request-logger.js';
 import { securityMiddleware } from './platform/http/security.js';
+import { docsRouter } from './routes/docs.js';
 import { healthRouter } from './routes/health.js';
+import { metricsRouter } from './routes/metrics.js';
 import { apiRouter } from './routes/index.js';
 
 const REQUEST_BODY_LIMIT = '10kb';
@@ -18,9 +20,10 @@ const REQUEST_BODY_LIMIT = '10kb';
  * @param {import('pino').Logger} deps.logger
  * @param {import('./platform/health.js').ReadinessRegistry} deps.readiness
  * @param {import('./routes/index.js').RouteModule[]} [deps.modules]
+ * @param {import('./platform/metrics.js').Metrics} [deps.metrics]
  * @returns {import('express').Express}
  */
-export function createApp({ config, logger, readiness, modules = [] }) {
+export function createApp({ config, logger, readiness, modules = [], metrics }) {
   const app = express();
   app.disable('x-powered-by');
   // Requests arrive through the edge proxy; trusting exactly that hop makes rate limiting
@@ -28,11 +31,15 @@ export function createApp({ config, logger, readiness, modules = [] }) {
   app.set('trust proxy', config.trustProxyHops);
 
   app.use(requestContext());
-  app.use(requestLogger(logger));
+  app.use(requestLogger(logger, metrics));
   app.use(securityMiddleware({ allowedOrigins: config.allowedOrigins }));
   app.use(express.json({ limit: REQUEST_BODY_LIMIT }));
 
   app.use(healthRouter({ readiness }));
+  if (metrics) {
+    app.use(metricsRouter({ metrics }));
+  }
+  app.use('/api', docsRouter());
   app.use('/api', apiRateLimits(), apiRouter(modules));
 
   app.use(notFound());

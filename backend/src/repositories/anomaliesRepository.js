@@ -52,6 +52,16 @@ export function createAnomaliesRepository(pool) {
       return rows[0];
     },
 
+    /** Unresolved anomalies grouped by type and severity, for the metrics endpoint. */
+    async activeBreakdown() {
+      const { rows } = await pool.query(
+        `SELECT type, severity, COUNT(*)::int AS count
+           FROM anomalies WHERE resolved = FALSE
+          GROUP BY type, severity`,
+      );
+      return rows;
+    },
+
     /** Every unresolved anomaly, the detector's working set. */
     async open() {
       const { rows } = await pool.query(

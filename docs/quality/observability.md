@@ -26,6 +26,8 @@ Rules:
 
 ## Metrics (`/metrics`, Prometheus format, internal only)
 
+Implemented in `backend/src/platform/metrics.js` with `prom-client`, plus the default Node.js process metrics. Served on the backend port; the edge proxy does not route `/metrics`. `realtime_event_lag_seconds` is measured from notification receipt in the gateway to broadcast (coalescing window plus enrichment); database commit-to-notify time is not included.
+
 | Metric | Type | Labels |
 |---|---|---|
 | `http_request_duration_seconds` | histogram | `method, route, status` |
@@ -37,7 +39,7 @@ Rules:
 | `simulator_events_total` | counter | `kind` |
 | `db_pool_clients` | gauge | `pool, state` |
 
-## Operator runbook (summary; full version in `docs/runbook.md`, P7.2)
+## Operator runbook (summary; full version in [runbook.md](../runbook.md))
 
 | Symptom | Check |
 |---|---|

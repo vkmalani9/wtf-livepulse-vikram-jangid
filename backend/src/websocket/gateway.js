@@ -35,6 +35,7 @@ const CHANNEL = 'livepulse_events';
  * @param {ReturnType<typeof import('../repositories/gymsRepository.js').createGymsRepository>} deps.gyms
  * @param {ReturnType<typeof import('../repositories/eventsRepository.js').createEventsRepository>} deps.events
  * @param {ReturnType<typeof import('../repositories/anomaliesRepository.js').createAnomaliesRepository>} deps.anomalies
+ * @param {import('../platform/metrics.js').Metrics} [deps.metrics]
  */
 export function createEventGateway({
   connectionString,
@@ -43,6 +44,7 @@ export function createEventGateway({
   gyms,
   events,
   anomalies,
+  metrics,
 }) {
   /** @type {pg.Client | null} */
   let client = null;
@@ -51,6 +53,8 @@ export function createEventGateway({
   let latestEventId = 0;
   /** @type {OutboxNotification[]} */
   let buffer = [];
+  /** Receipt time of the oldest notification in the current buffer. */
+  let oldestReceivedAt = 0;
   /** @type {NodeJS.Timeout | null} */
   let flushTimer = null;
   /** @type {Map<string, { name: string, capacity: number }>} */
@@ -186,6 +190,7 @@ export function createEventGateway({
   const flush = async () => {
     flushTimer = null;
     const batch = buffer;
+    const receivedAt = oldestReceivedAt;
     buffer = [];
     if (batch.length === 0) {
       return;
@@ -194,6 +199,8 @@ export function createEventGateway({
       const startedAt = performance.now();
       const messages = await enrich(batch);
       realtime.broadcast(messages);
+      metrics?.countBroadcast(messages);
+      metrics?.observeRealtimeLag((performance.now() - receivedAt) / 1e3);
       logger.debug(
         {
           batchSize: batch.length,
@@ -217,6 +224,9 @@ export function createEventGateway({
       /** @type {OutboxNotification} */
       const item = JSON.parse(notification.payload);
       latestEventId = Math.max(latestEventId, item.id);
+      if (buffer.length === 0) {
+        oldestReceivedAt = performance.now();
+      }
       buffer.push(item);
     } catch (error) {
       logger.warn({ err: error }, 'ignored malformed outbox notification');

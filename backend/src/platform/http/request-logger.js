@@ -2,17 +2,31 @@
 const PROBE_PATHS = new Set(['/livez', '/readyz']);
 
 /**
- * Logs one structured line per completed request with its route template, status and latency.
+ * Logs one structured line per completed request with its route template, status and latency,
+ * and records the latency histogram when metrics are enabled. Unmatched paths are reported as
+ * `unmatched` so arbitrary URLs cannot create unbounded metric label values.
  *
  * @param {import('pino').Logger} logger
+ * @param {import('../metrics.js').Metrics} [metrics]
  * @returns {import('express').RequestHandler}
  */
-export function requestLogger(logger) {
+export function requestLogger(logger, metrics) {
   return (req, res, next) => {
     const startedAt = process.hrtime.bigint();
     res.on('finish', () => {
       const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
-      const route = req.route ? `${req.baseUrl}${req.route.path}` : req.path;
+      // A router-root route ('/') under '/api/gyms' is reported as '/api/gyms', not '/api/gyms/'.
+      const route = req.route
+        ? `${req.baseUrl}${req.route.path}`.replace(/(.)\/$/, '$1')
+        : req.path;
+      if (metrics && !PROBE_PATHS.has(req.path)) {
+        metrics.observeRequest({
+          method: req.method,
+          route: req.route ? route : 'unmatched',
+          status: res.statusCode,
+          seconds: durationMs / 1e3,
+        });
+      }
       const entry = {
         requestId: res.locals.requestId,
         method: req.method,

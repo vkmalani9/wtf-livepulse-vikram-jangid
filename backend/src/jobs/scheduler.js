@@ -24,11 +24,12 @@ const STOP_WAIT_MS = 5_000;
  */
 export class Scheduler {
   /**
-   * @param {{ pool: import('pg').Pool, logger: import('pino').Logger }} deps
+   * @param {{ pool: import('pg').Pool, logger: import('pino').Logger, metrics?: import('../platform/metrics.js').Metrics }} deps
    */
-  constructor({ pool, logger }) {
+  constructor({ pool, logger, metrics }) {
     this.pool = pool;
     this.logger = logger;
+    this.metrics = metrics;
     /** @type {Array<JobDefinition & { running: boolean, timer?: NodeJS.Timeout }>} */
     this.jobs = [];
     this.leader = false;
@@ -119,13 +120,18 @@ export class Scheduler {
     }
     job.running = true;
     const startedAt = performance.now();
+    /** @type {'success' | 'failure'} */
+    let outcome = 'success';
     try {
       await job.run();
     } catch (error) {
+      outcome = 'failure';
       this.logger.error({ job: job.name, err: error }, 'background job failed');
     } finally {
       job.running = false;
-      const durationMs = Math.round(performance.now() - startedAt);
+      const elapsedMs = performance.now() - startedAt;
+      this.metrics?.observeJob({ job: job.name, outcome, seconds: elapsedMs / 1e3 });
+      const durationMs = Math.round(elapsedMs);
       if (durationMs > job.intervalMs) {
         this.logger.warn({ job: job.name, durationMs }, 'background job exceeded its interval');
       }

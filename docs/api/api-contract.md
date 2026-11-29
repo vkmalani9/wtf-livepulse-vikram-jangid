@@ -95,5 +95,5 @@ Body `{ "speed": 1 | 5 | 10 }` (anything else → 400). `200` `{ "status": "runn
 | GET | `/api/simulator/status` | Control panel state after reload | `{ status: 'running'|'paused', speed, started_at, last_error }` |
 | GET | `/livez` | Process liveness | `200 { status: 'ok' }` |
 | GET | `/readyz` | Readiness: DB reachable, seed applied, LISTEN active | `200` or `503` with failing checks |
-| GET | `/api/docs`, `/api/openapi.json` | API documentation | Swagger UI / JSON |
+| GET | `/api/docs`, `/api/openapi.json` | API documentation | Static HTML reference / OpenAPI 3.1 JSON |
 | GET | `/metrics` | Prometheus metrics; not exposed through nginx | text exposition |

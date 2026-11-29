@@ -18,6 +18,9 @@
 | 12 | [architecture/scalability.md](architecture/scalability.md) | Growth path from 10 to 500+ gyms |
 | 13 | [decision-log.md](decision-log.md) · [adr/](adr/) | Every decision and its reasoning |
 | 14 | [requirements-traceability.md](requirements-traceability.md) | Requirement → design → task → test → rubric |
+| 15 | [data/data-dictionary.md](data/data-dictionary.md) | Column-level reference, roles |
+| 16 | [runbook.md](runbook.md) | Operating, diagnosing and verifying the stack |
+| 17 | [security/security-review.md](security/security-review.md) | Each security control with its evidence |
 | — | [gate0-comprehension.md](gate0-comprehension.md) | Original requirements inventory and findings |
 
 ## Architecture decision records

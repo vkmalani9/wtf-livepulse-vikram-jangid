@@ -11,6 +11,7 @@ import { simulatorJob } from './jobs/simulator.js';
 import { ReadinessRegistry } from './platform/health.js';
 import { ShutdownCoordinator } from './platform/lifecycle.js';
 import { createLogger } from './platform/logger.js';
+import { createMetrics } from './platform/metrics.js';
 import { createEventGateway } from './websocket/gateway.js';
 import { createRealtimeServer } from './websocket/server.js';
 
@@ -28,10 +29,11 @@ export async function startServer() {
   const shutdown = new ShutdownCoordinator({ logger, timeoutMs: config.shutdownTimeoutMs });
   const readiness = new ReadinessRegistry();
   const database = getDatabase({ config: config.database, logger });
-  const container = createContainer({ config, logger, database });
+  const metrics = createMetrics();
+  const container = createContainer({ config, logger, database, metrics });
   const { repositories, services } = container;
 
-  const app = createApp({ config, logger, readiness, modules: container.routeModules });
+  const app = createApp({ config, logger, readiness, modules: container.routeModules, metrics });
   const server = http.createServer(app);
   server.keepAliveTimeout = 65_000;
 
@@ -58,10 +60,16 @@ export async function startServer() {
     gyms: repositories.gyms,
     events: repositories.events,
     anomalies: repositories.anomalies,
+    metrics,
   });
   gatewayRef.latestEventId = gateway.latestEventId;
+  metrics.bindSources({
+    clientCount: realtime.clientCount,
+    pools: { app: database.app, admin: database.admin },
+    activeAnomalies: repositories.anomalies.activeBreakdown,
+  });
 
-  const scheduler = new Scheduler({ pool: database.app, logger })
+  const scheduler = new Scheduler({ pool: database.app, logger, metrics })
     .register(anomalyDetectorJob({ anomalyService: services.anomalyService }))
     .register(simulatorJob({ simulatorService: services.simulatorService }));
   container.attachScheduler(scheduler);

@@ -74,7 +74,9 @@ beforeAll(async () => {
     gyms: repositories.gyms,
     events: repositories.events,
     anomalies: repositories.anomalies,
+    metrics: context.metrics,
   });
+  context.metrics.bindSources({ clientCount: realtime.clientCount });
   await gateway.start();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   const address = /** @type {import('node:net').AddressInfo} */ (server.address());
@@ -206,6 +208,13 @@ describe('realtime gateway', () => {
     client.socket.send('x'.repeat(8 * 1024));
     // 1009: message too big.
     await expect(closed).resolves.toBe(1009);
+  });
+
+  it('records broadcast counts and notification-to-broadcast latency', async () => {
+    const text = await context.metrics.registry.metrics();
+    expect(text).toMatch(/ws_messages_sent_total\{[^}]*type="ANOMALY_DETECTED"[^}]*\} [1-9]/);
+    expect(text).toMatch(/realtime_event_lag_seconds_count\{[^}]*\} [1-9]/);
+    expect(text).toMatch(/ws_connected_clients\{[^}]*\} \d+/);
   });
 
   it('reports listener readiness', async () => {
