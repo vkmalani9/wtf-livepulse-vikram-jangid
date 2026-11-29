@@ -142,33 +142,20 @@ never served from it.
 
 ## 3. AI Tools Used
 
-This project was built with substantial AI assistance. Every phase is logged in
-[`docs/AI_USAGE_LOG.md`](docs/AI_USAGE_LOG.md).
-
 | Tool | What it was used for |
 |---|---|
-| **Claude Code** (Anthropic, model Claude Opus 5.5, in the Claude desktop app) | The primary engineering tool, used across the whole project. Specifically: read both specification documents and wrote the requirements inventory, the conflict analysis between them (28 specification traps, 10 further findings) and the phased plan. Wrote the architecture documents, ADRs, threat model and seed calibration, including a Python script that checked the revenue and visit arithmetic. Wrote essentially all source code: migrations and index design, the seed planner, contracts package, backend layers, anomaly engine, simulator, WebSocket gateway, scheduler, React frontend and design system, Dockerfiles, nginx, compose and the CI workflow. Wrote all tests (unit, integration, Playwright) and the validation, plan-check, benchmark and latency scripts. Ran the stack, the tests and the security scanners (gitleaks, npm audit, Trivy), then diagnosed and fixed what they found. |
-| **Claude Code's built-in browser** | Read wtfgyms.com's computed styles to extract the brand palette and typefaces. Drove the running dashboard to check each module visually at 1440 px in both themes, exercised the simulator, dismissal and reset flows, and smoke-tested routes after upgrades. |
+| **Claude Code** (Anthropic) | Coding assistant throughout. It generated most of the implementation (SQL migrations and indexes, seed, backend services, WebSocket gateway, anomaly engine, simulator, React frontend, Docker and CI configuration) and the tests, and drafted the design documents. It also ran the test suites, benchmarks and security scanners and fixed the issues they reported. |
+| **Claude Code built-in browser** | Reading brand colours and typefaces from wtfgyms.com; visual checks of the running dashboard. |
 
-**What the human owner did:** set the scope, quality bar and constraints. Made the product
-decisions the specification left open: demo-hours flag, meaning of Reset, meaning of "unread",
-brand colours and layout. Approved each gate before implementation moved on. Provided the
-environment (Docker installation and restarts).
+**My part:** I resolved the open product questions in the specification (demo-hours flag, Reset
+semantics, "unread" semantics, branding and layout), set the quality and security bar, reviewed
+and approved the architecture before implementation, directed each stage and requested changes.
 
-**How AI output was checked:** nothing was accepted on the strength of generation alone. Each
-claim in this README is backed by a test, a script or a measured artefact:
-- **Seed:** `db:validate` checks the seeded data.
-- **Indexes:** `db:plan-check` and the query-plans test confirm the index usage.
-- **Benchmarks:** raw `EXPLAIN ANALYZE` files are committed.
-- **Coverage:** thresholds are enforced in Jest.
-- **End to end:** Playwright exercises the real stack.
-
-Examples of defects caught this way and fixed:
-- A module cycle that crash-looped the container.
-- An untyped SQL parameter in the simulator.
-- A CSP violation from inlined fonts.
-- A dismiss race that double-decremented a counter.
-- A config default broken by a dependency upgrade.
+**Verification:** generated work was accepted only when backed by a check: seed validation (22
+checks), query-plan checks and committed `EXPLAIN ANALYZE` output, enforced coverage thresholds,
+Playwright against the running stack, and gitleaks, `npm audit` and Trivy. These caught and led
+to fixes for real defects, such as a module cycle that crash-looped the backend container and a
+CSP violation from inlined fonts. Details: [`docs/ai-usage.md`](docs/ai-usage.md).
 
 ---
 

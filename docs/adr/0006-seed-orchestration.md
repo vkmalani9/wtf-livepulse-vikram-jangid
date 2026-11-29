@@ -5,7 +5,7 @@
 
 ## Context
 - The Data Spec asks for the seed to run on first database start via `/docker-entrypoint-initdb.d`.
-- The assignment's compose command states that the backend runs a seed check on startup.
+- The specification's compose command states that the backend runs a seed check on startup.
 - Long-running initdb scripts can trip the database healthcheck, and the official image reports ready on its temporary socket-only server.
 
 ## Decision

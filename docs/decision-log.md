@@ -10,7 +10,6 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 | D-2 | Meaning of "Reset to baseline" | Delete all `source='simulator'` rows; re-open and re-age the seed-baseline open sessions; reconcile `last_checkin_at`; history untouched | data-architecture §3, api-contract |
 | D-3 | Meaning of "unread" | Unresolved, non-dismissed anomalies not yet viewed on the Anomalies page in this browser (localStorage) | ADR-0012, realtime-protocol |
 | D-4 | Accent colour | **Superseded by D-6:** WTF brand red `#D2000B` (the spec allows red, teal or orange) | ADR-0016 |
-| D-5 | Repository name | Pending; required at P8 only | — |
 | D-6 | Brand identity | Palette and type measured from wtfgyms.com computed styles: WTF Red `#D2000B`, bright red `#EF3E2C`, ink `#0A0A0A` / `#141010`, gold `#DCB949`; Oswald for display, Inter for body; status colours kept distinct from brand red (critical leans rose) and always paired with a label | ADR-0016, `frontend/src/design-system/tokens.css` |
 | D-7 | Theme switching | Dark (spec) is the default; an opt-in light theme with soft neutral surfaces, never pure white, persisted per browser. Light mode is an owner-requested extension beyond the spec's "dark theme" requirement | ADR-0016, README Known Limitations |
 | D-8 | Navigation layout | Left sidebar grouped by Operations / Insights / Controls, collapsible to an icon rail; top bar holds page title, location, IST clock, stream status, alerts and theme | ADR-0016 |
@@ -48,7 +47,7 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 | T-27 | Colour boundaries | `< 60` green, `60 ≤ x ≤ 85` yellow, `> 85` red | contracts thresholds, unit tests |
 | T-28 | Obsolete `version:` key | Omitted from compose | — |
 
-## Findings from Gate 0 (N-01 … N-10)
+## Findings from requirements analysis (N-01 … N-10)
 
 | ID | Topic | Decision | Surfaced in |
 |---|---|---|---|
@@ -69,11 +68,11 @@ Every conflict, ambiguity and trap found while reading the specifications, with 
 |---|---|---|---|
 | B-01 | Vite inlines small font files as `data:` URIs, which the edge CSP (`font-src 'self'`) blocks | Fonts are never inlined (`assetsInlineLimit`); the CSP stays strict | `frontend/vite.config.js` |
 | B-02 | `/readyz` returns 503 while seeding, which is expected | Probe requests log at debug level regardless of status | request logger |
-| B-03 | Static seed data ages: on later days without the simulator, today's revenue and check-ins are genuinely zero, so revenue-drop and zero-check-in alerts appear for many gyms | Correct behaviour for the data; reviewers see the designed scenarios on a fresh `docker compose down -v && docker compose up` or after Reset | README Known Limitations |
+| B-03 | Static seed data ages: on later days without the simulator, today's revenue and check-ins are genuinely zero, so revenue-drop and zero-check-in alerts appear for many gyms | Correct behaviour for the data; the designed scenarios appear on a fresh `docker compose down -v && docker compose up` or after Reset | README Known Limitations |
 | B-04 | Seeded check-ins land at 262,614 against the 265,000 target, because of the overlap filter | Inside the 250k–300k band; compensation factor kept at 1.03 | seed-calibration §8 |
 | B-05 | Real gym traffic is about one arrival per gym every few minutes, so a 2-second tick would be almost always empty | Simulator compresses time: one tick at 1× represents one simulated minute (×5 / ×10 at higher speeds), keeping the hourly and weekday shape; departures are capped at 5 % of a gym's open sessions per tick (× speed) so backlogs drain smoothly | `SIMULATOR_SETTINGS`, ADR-0005 |
 | B-06 | Folder layout | Layered by the specification's folder names (routes, controllers, services, repositories, domain, jobs, websocket) | ADR-0001 amendment |
-| B-07 | OpenAPI generation (P3.7) | Moved to P7 with the documentation work; contracts remain the source of truth meanwhile | DEVELOPMENT_PLAN |
+| B-07 | OpenAPI generation | Delivered with the documentation work; the contracts package remained the source of truth throughout | ADR-0013 |
 | B-08 | Vite dev server origin | `http://localhost:5173` added to the default WebSocket/CORS allow-list for local development | `.env.example`, config |
 | B-10 | Network summary in the UI | Derived in the browser from the live per-gym figures rather than fetched, so the summary bar can never disagree with the gym rows; `/api/summary` remains for other consumers | `useGymData` |
 | B-11 | Error boundaries without class components | `react-error-boundary` provides the boundary; application code stays function-only per the spec | PanelBoundary |

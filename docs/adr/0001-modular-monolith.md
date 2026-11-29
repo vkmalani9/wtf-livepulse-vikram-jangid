@@ -11,8 +11,8 @@ The specification fixes three containers (db, backend, frontend) and one Node.js
 - The repository is an **npm workspaces** monorepo: `backend`, `frontend`, `packages/contracts`, `packages/config`.
 - The required folders (`routes/`, `services/`, `jobs/`, `websocket/`, `db/`) remain the entry points; they compose the modules.
 
-## Amendment (P3)
-The backend is layered by responsibility in the folders the specification names, rather than in per-module folders, so reviewers find the MVC structure where they expect it:
+## Amendment
+The backend is layered by responsibility in the folders the specification names, rather than in per-module folders, so the MVC structure is where readers expect it:
 
 | Folder | Responsibility |
 |---|---|

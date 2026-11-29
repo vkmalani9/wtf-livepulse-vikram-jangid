@@ -36,7 +36,7 @@ All database figures are measured with `EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)`
 | `GET /api/anomalies` | < 3 ms |
 | Simulator commands | < 20 ms |
 
-Measured with `autocannon` (P6.2). Results are recorded in the README.
+Measured with `npm run api:latency` (server time from the `Server-Timing` header). Results are in `benchmarks/API_LATENCY.md` and the README.
 
 ## Real-time and UI budgets
 

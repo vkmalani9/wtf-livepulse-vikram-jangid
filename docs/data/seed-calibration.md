@@ -1,6 +1,6 @@
 # Seed Calibration
 
-Purpose: prove, before any seed code exists, that the generated dataset lands inside every reviewer validation band (V1–V10) and every per-gym revenue band (Data Spec §5.3). The seed engine reads these targets as constants from `packages/contracts`; `scripts/validate-seed` asserts them after every cold start.
+Purpose: prove, before any seed code exists, that the generated dataset lands inside every acceptance validation band (V1–V10) and every per-gym revenue band (Data Spec §5.3). The seed engine reads these targets as constants from `packages/contracts`; `scripts/validate-seed` asserts them after every cold start.
 
 Related decisions: T-01 … T-06, N-03, N-04, N-05, N-10 in [decision-log.md](../decision-log.md).
 
@@ -131,7 +131,7 @@ Rules for placing these counts:
 
 ## 9. Reproduction
 
-The figures above come from a calibration script (Python, run during Gate 1). The same numbers are encoded in `packages/contracts/src/seed-targets.js` and asserted by `scripts/validate-seed` (P2.8).
+The figures above come from a calibration script (Python, run during design). The same numbers are encoded in `packages/contracts/src/seed-targets.js` and asserted by `scripts/validate-seed.mjs`.
 
 ```
 Active 4298 (V3 4100-4400), inactive 469, frozen 233
