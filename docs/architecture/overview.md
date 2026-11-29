@@ -31,7 +31,7 @@ flowchart LR
     spa[React 18 SPA<br/>Vite build · Zustand · Recharts]
   end
   subgraph fe [frontend container · nginx]
-    nginx[Static assets<br/>/api and /ws reverse proxy<br/>security headers · gzip]
+    nginx[Static assets<br/>/api and /ws reverse proxy<br/>security headers · pre-compressed assets]
   end
   subgraph be [backend container · Node 20]
     api[HTTP API<br/>Express 4]

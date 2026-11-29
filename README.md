@@ -63,7 +63,7 @@ npm ci                                              # once
 
 Other checks from the root: `npm run verify` (lint, format, types, unit tests, build),
 `npm run db:validate` (22 seed acceptance checks), `npm run db:plan-check`,
-`npm run db:benchmark`, `npm run api:latency`.
+`npm run db:benchmark`, `npm run api:latency`, `npm run web:load`.
 
 ---
 
@@ -196,6 +196,21 @@ Every request-path query is a named prepared statement, so PostgreSQL plans it o
 connection rather than on each call, and the pool keeps warm connections so those plans are
 reused. Autovacuum is tuned on the live tables so occupancy and revenue reads stay index-only
 while the simulator is writing ([data-architecture §2](docs/data/data-architecture.md#2-migration-set-backendsrcdbmigrations-executed-by-docker-entrypoint-initdbd)).
+
+**Dashboard load** (`npm run web:load`; headless Chromium, median of 5 runs; full table in
+[benchmarks/PAGE_LOAD.md](benchmarks/PAGE_LOAD.md)):
+
+| Network | Visit | First contentful paint | Live data on screen | Stream live |
+|---|---|---|---|---|
+| Slow 4G (1.6 Mbps, 150 ms RTT) | first visit | 888 ms | 1.54 s | 1.74 s |
+| Slow 4G (1.6 Mbps, 150 ms RTT) | return visit | 276 ms | 554 ms | 556 ms |
+| Local (unthrottled) | first visit | 116 ms | 186 ms | 207 ms |
+
+The landing route needs 81 kB of gzipped JavaScript. The other pages are separate chunks that
+are prefetched once the dashboard is live, or on hover of their navigation link. The
+WebSocket message schema loads alongside the first render rather than inside the entry bundle.
+Fonts are variable (one file per script for all weights). Static assets are pre-compressed at
+build time and served with `gzip_static`, and content-hashed assets are cached as `immutable`.
 
 ---
 

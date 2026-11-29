@@ -46,8 +46,12 @@ Measured with `npm run api:latency` (server time from the `Server-Timing` header
 | Anomaly condition → alert visible | ≤ 30 s (detector cadence) + 300 ms | SM-2 |
 | Gym switch → all widgets updated | < 500 ms (cached snapshot renders immediately, refresh in background) | M-01 |
 | KPI animation | 400 ms count-up | UI-04 |
-| First meaningful paint (dashboard) | < 1.5 s on local stack | — |
-| JS bundle (gzip), initial route | < 250 KB; analytics charts lazy-loaded | — |
+| First contentful paint (dashboard, first visit) | < 1 s on Slow 4G; < 300 ms locally | — |
+| Live data on screen (dashboard, first visit) | < 2 s on Slow 4G | M-01 |
+| JS on the landing route (gzip) | < 100 KB; other pages, charts and the message schema load separately | — |
+
+Measured with `npm run web:load` (headless Chromium, cold and warm visits, unthrottled and
+Slow 4G profiles); results in `benchmarks/PAGE_LOAD.md` and the README.
 
 ## Seed
 
