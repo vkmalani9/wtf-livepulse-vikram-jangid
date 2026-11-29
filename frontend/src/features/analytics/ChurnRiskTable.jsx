@@ -40,7 +40,13 @@ export function ChurnRiskTable({ churn, loading }) {
           message="Every active member has visited in the last 45 days."
         />
       ) : (
-        <div className={styles.scroll}>
+        <div
+          className={styles.scroll}
+          // Scrollable, so it must be reachable and scrollable from the keyboard.
+          tabIndex={0}
+          role="region"
+          aria-label="Churn risk members"
+        >
           <table className={styles.table}>
             <thead>
               <tr>

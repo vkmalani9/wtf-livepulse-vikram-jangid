@@ -56,10 +56,17 @@ export function PeakHeatmap({ cells, loading }) {
         <div className={styles.wrap}>
           <div className={styles.grid} role="table" aria-label="Check-ins by weekday and hour">
             <div role="row" className={styles.row}>
-              <span role="columnheader" className={styles.corner} />
+              <span role="columnheader" className={styles.corner}>
+                <span className="sr-only">Day</span>
+              </span>
               {HOURS.map((hour) => (
                 <span role="columnheader" key={hour} className={styles.hour}>
-                  {hour % 2 === 1 ? hourLabel(hour) : ''}
+                  {/* Every other hour is labelled visibly to avoid crowding; all are announced. */}
+                  {hour % 2 === 1 ? (
+                    hourLabel(hour)
+                  ) : (
+                    <span className="sr-only">{hourLabel(hour)}</span>
+                  )}
                 </span>
               ))}
             </div>

@@ -45,7 +45,14 @@ export function ActivityFeed({ items, loading }) {
       ) : items.length === 0 ? (
         <EmptyState title="No activity yet" message="Events appear here the moment they happen." />
       ) : (
-        <ol className={styles.list} aria-live="polite" data-testid="activity-feed">
+        <ol
+          className={styles.list}
+          aria-live="polite"
+          aria-label="Latest activity"
+          // The list scrolls, so it takes focus to make that scrolling keyboard-accessible.
+          tabIndex={0}
+          data-testid="activity-feed"
+        >
           {items.map((item) => {
             const copy = EVENT_COPY[item.type];
             const Icon = copy.icon;

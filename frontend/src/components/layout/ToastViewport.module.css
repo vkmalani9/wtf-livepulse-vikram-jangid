@@ -30,7 +30,7 @@
 }
 
 .critical .icon {
-  color: var(--color-status-critical);
+  color: var(--color-status-critical-text);
 }
 
 .warning {

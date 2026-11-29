@@ -45,17 +45,17 @@
 
 .normal {
   background: var(--color-status-normal-soft);
-  color: var(--color-status-normal);
+  color: var(--color-status-normal-text);
 }
 
 .elevated {
   background: var(--color-status-elevated-soft);
-  color: var(--color-status-elevated);
+  color: var(--color-status-elevated-text);
 }
 
 .critical {
   background: var(--color-status-critical-soft);
-  color: var(--color-status-critical);
+  color: var(--color-status-critical-text);
 }
 
 .info {

@@ -70,7 +70,7 @@
 .danger {
   background: var(--color-status-critical-soft);
   border-color: transparent;
-  color: var(--color-status-critical);
+  color: var(--color-status-critical-text);
 }
 
 .danger:hover:not(:disabled) {
