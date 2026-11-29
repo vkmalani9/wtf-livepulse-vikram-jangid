@@ -1,3 +1,37 @@
+import { statement } from '../db/statement.js';
+
+const FEED_COLUMNS = `e.id AS event_id, e.type, e.gym_id, g.name AS gym_name,
+       m.name AS member_name, e.amount, e.plan_type, e.occurred_at`;
+
+// Two statements rather than one with an optional gym filter: a cached plan for
+// "$2 IS NULL OR gym_id = $2" cannot use the per-gym index, so each shape gets its own plan.
+const recentAll = statement(
+  'events_recent_all',
+  `SELECT ${FEED_COLUMNS}
+     FROM activity_events e
+     JOIN gyms g ON g.id = e.gym_id
+     LEFT JOIN members m ON m.id = e.member_id
+    WHERE e.type IN ('CHECKIN', 'CHECKOUT', 'PAYMENT')
+    ORDER BY e.id DESC
+    LIMIT $1`,
+);
+
+const recentForGym = statement(
+  'events_recent_gym',
+  `SELECT ${FEED_COLUMNS}
+     FROM activity_events e
+     JOIN gyms g ON g.id = e.gym_id
+     LEFT JOIN members m ON m.id = e.member_id
+    WHERE e.gym_id = $2 AND e.type IN ('CHECKIN', 'CHECKOUT', 'PAYMENT')
+    ORDER BY e.id DESC
+    LIMIT $1`,
+);
+
+const memberNames = statement(
+  'events_member_names',
+  'SELECT id, name FROM members WHERE id = ANY($1::uuid[])',
+);
+
 /**
  * Activity outbox reads. The feed reads `activity_events` in id order, so it never touches the
  * large `checkins` table.
@@ -12,18 +46,7 @@ export function createEventsRepository(pool) {
      * @param {{ limit: number, gymId?: string }} options
      */
     async recent({ limit, gymId }) {
-      const { rows } = await pool.query(
-        `SELECT e.id AS event_id, e.type, e.gym_id, g.name AS gym_name, m.name AS member_name,
-                e.amount, e.plan_type, e.occurred_at
-           FROM activity_events e
-           JOIN gyms g ON g.id = e.gym_id
-           LEFT JOIN members m ON m.id = e.member_id
-          WHERE e.type IN ('CHECKIN', 'CHECKOUT', 'PAYMENT')
-            AND ($2::uuid IS NULL OR e.gym_id = $2)
-          ORDER BY e.id DESC
-          LIMIT $1`,
-        [limit, gymId ?? null],
-      );
+      const { rows } = await pool.query(gymId ? recentForGym([limit, gymId]) : recentAll([limit]));
       return rows;
     },
 
@@ -45,9 +68,7 @@ export function createEventsRepository(pool) {
       if (memberIds.length === 0) {
         return new Map();
       }
-      const { rows } = await pool.query('SELECT id, name FROM members WHERE id = ANY($1::uuid[])', [
-        memberIds,
-      ]);
+      const { rows } = await pool.query(memberNames([memberIds]));
       return new Map(rows.map((row) => [row.id, row.name]));
     },
 

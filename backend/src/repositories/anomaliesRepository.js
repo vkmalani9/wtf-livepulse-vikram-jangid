@@ -1,3 +1,19 @@
+import { statement } from '../db/statement.js';
+
+const activeForGym = statement(
+  'anomalies_active_for_gym',
+  `SELECT id, type, severity, message, detected_at, dismissed
+     FROM anomalies WHERE gym_id = $1 AND resolved = FALSE
+    ORDER BY detected_at DESC`,
+);
+
+const activeCounts = statement(
+  'anomalies_active_counts',
+  `SELECT COUNT(*) FILTER (WHERE severity = 'critical')::int AS critical,
+          COUNT(*) FILTER (WHERE severity = 'warning')::int AS warning
+     FROM anomalies WHERE resolved = FALSE AND dismissed = FALSE`,
+);
+
 /**
  * Anomaly persistence. Creation relies on the partial unique index on (gym_id, type) for
  * unresolved rows, which makes detection idempotent even if two cycles ever overlapped.
@@ -33,22 +49,13 @@ export function createAnomaliesRepository(pool) {
 
     /** Unresolved anomalies for one gym, including dismissed ones. @param {string} gymId */
     async activeForGym(gymId) {
-      const { rows } = await pool.query(
-        `SELECT id, type, severity, message, detected_at, dismissed
-           FROM anomalies WHERE gym_id = $1 AND resolved = FALSE
-          ORDER BY detected_at DESC`,
-        [gymId],
-      );
+      const { rows } = await pool.query(activeForGym([gymId]));
       return rows;
     },
 
     /** Unresolved, undismissed anomaly counts by severity. */
     async activeCounts() {
-      const { rows } = await pool.query(
-        `SELECT COUNT(*) FILTER (WHERE severity = 'critical')::int AS critical,
-                COUNT(*) FILTER (WHERE severity = 'warning')::int AS warning
-           FROM anomalies WHERE resolved = FALSE AND dismissed = FALSE`,
-      );
+      const { rows } = await pool.query(activeCounts());
       return rows[0];
     },
 

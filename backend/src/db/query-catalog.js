@@ -116,6 +116,14 @@ export const HOT_PATH_QUERIES = Object.freeze([
     params: () => [],
   },
   {
+    id: 'H12',
+    name: 'Activity feed for one gym (live snapshot)',
+    sql: `SELECT * FROM activity_events
+           WHERE gym_id = $1 AND type IN ('CHECKIN', 'CHECKOUT', 'PAYMENT')
+           ORDER BY id DESC LIMIT 10`,
+    params: (/** @type {CatalogContext} */ { gymId }) => [gymId],
+  },
+  {
     id: 'H6',
     name: 'Revenue by plan for one gym, 30 days',
     sql: `SELECT plan_type, SUM(amount), COUNT(*) FROM payments
@@ -152,11 +160,15 @@ export const HOT_PATH_QUERIES = Object.freeze([
   {
     id: 'H11',
     name: 'Gym with live occupancy and revenue (live snapshot)',
-    sql: `SELECT g.id,
-                 (SELECT COUNT(*) FROM checkins c WHERE c.gym_id = g.id AND c.checked_out IS NULL),
-                 (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
-                   WHERE p.gym_id = g.id AND p.paid_at >= CURRENT_DATE)
-            FROM gyms g WHERE g.id = $1`,
+    sql: `SELECT g.id, o.occupancy, r.revenue_today, r.payments_today
+            FROM gyms g
+           CROSS JOIN LATERAL (SELECT COUNT(*) AS occupancy FROM checkins c
+                                WHERE c.gym_id = g.id AND c.checked_out IS NULL) o
+           CROSS JOIN LATERAL (SELECT COALESCE(SUM(p.amount), 0) AS revenue_today,
+                                      COUNT(*) AS payments_today
+                                 FROM payments p
+                                WHERE p.gym_id = g.id AND p.paid_at >= CURRENT_DATE) r
+           WHERE g.id = $1`,
     params: (/** @type {CatalogContext} */ { gymId }) => [gymId],
   },
   {

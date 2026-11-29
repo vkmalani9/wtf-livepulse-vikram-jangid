@@ -4,6 +4,9 @@ import { retryWithBackoff } from '../platform/retry.js';
 
 const { Pool, types } = pg;
 
+const MIN_WARM_CONNECTIONS = 4;
+const IDLE_TIMEOUT_MS = 5 * 60_000;
+
 /*
  * Type parsing. NUMERIC (OID 1700) holds rupee amounts with two decimals and INT8 (OID 20) holds
  * COUNT(*) results; both stay far below Number.MAX_SAFE_INTEGER in this domain, so they are
@@ -34,10 +37,14 @@ function createPool(connectionString, { applicationName, max, statementTimeoutMs
   return new Pool({
     connectionString,
     max,
+    // Prepared statements and their plans live on a connection. Keeping a few connections open
+    // and closing the rest only after a long idle period means steady traffic reuses warm
+    // connections instead of reconnecting and re-preparing.
+    min: Math.min(MIN_WARM_CONNECTIONS, max),
     application_name: applicationName,
     statement_timeout: statementTimeoutMs,
     idle_in_transaction_session_timeout: statementTimeoutMs * 5,
-    idleTimeoutMillis: 30_000,
+    idleTimeoutMillis: IDLE_TIMEOUT_MS,
     connectionTimeoutMillis: 5_000,
     // The database default is also IST; setting it per session keeps date math correct even
     // against a server whose default timezone was never configured.
