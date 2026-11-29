@@ -1,0 +1,19 @@
+-- Q2 Today's revenue — single gym
+-- Target: < 0.8 ms · Expected index: idx_payments_gym_date
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT SUM(amount) FROM payments WHERE gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c' AND paid_at >= CURRENT_DATE;
+
+Aggregate  (cost=4.31..4.32 rows=1 width=32) (actual time=0.015..0.015 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Index Only Scan using idx_payments_date on payments  (cost=0.29..4.31 rows=1 width=5) (actual time=0.014..0.014 rows=0 loops=1)
+        Index Cond: (paid_at >= CURRENT_DATE)
+        Filter: (gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c'::uuid)
+        Heap Fetches: 0
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.063 ms
+Execution Time: 0.032 ms

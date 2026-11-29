@@ -28,6 +28,10 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
+    # PostgreSQL keeps its default capabilities (it manages ownership of its data directory),
+    # but no process inside may gain privileges beyond those it starts with.
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   backend:
@@ -62,6 +66,15 @@ services:
       timeout: 3s
       retries: 24
       start_period: 120s
+    # Runs as the unprivileged `node` user on a read-only filesystem with every Linux capability
+    # dropped; the application writes nothing to disk.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   frontend:
@@ -78,6 +91,14 @@ services:
       interval: 10s
       timeout: 3s
       retries: 6
+    # Unprivileged nginx on a read-only filesystem; pid and temp files live in an in-memory /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
 volumes:

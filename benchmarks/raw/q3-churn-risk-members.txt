@@ -1,0 +1,17 @@
+-- Q3 Churn risk members
+-- Target: < 1 ms · Expected index: idx_members_churn_risk
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT id, name, last_checkin_at FROM members WHERE status = 'active' AND last_checkin_at < NOW() - INTERVAL '45 days';
+
+Bitmap Heap Scan on members  (cost=62.66..286.10 rows=822 width=37) (actual time=0.028..0.086 rows=265 loops=1)
+  Recheck Cond: ((last_checkin_at < (now() - '45 days'::interval)) AND (status = 'active'::text))
+  Heap Blocks: exact=96
+  Buffers: shared hit=99
+  ->  Bitmap Index Scan on idx_members_churn_risk  (cost=0.00..62.45 rows=822 width=0) (actual time=0.020..0.020 rows=265 loops=1)
+        Index Cond: (last_checkin_at < (now() - '45 days'::interval))
+        Buffers: shared hit=3
+Planning Time: 0.041 ms
+Execution Time: 0.122 ms

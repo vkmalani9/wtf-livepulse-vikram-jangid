@@ -150,6 +150,16 @@ export const HOT_PATH_QUERIES = Object.freeze([
     params: () => [],
   },
   {
+    id: 'H11',
+    name: 'Gym with live occupancy and revenue (live snapshot)',
+    sql: `SELECT g.id,
+                 (SELECT COUNT(*) FROM checkins c WHERE c.gym_id = g.id AND c.checked_out IS NULL),
+                 (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+                   WHERE p.gym_id = g.id AND p.paid_at >= CURRENT_DATE)
+            FROM gyms g WHERE g.id = $1`,
+    params: (/** @type {CatalogContext} */ { gymId }) => [gymId],
+  },
+  {
     id: 'H10',
     name: 'Occupancy for a batch of gyms (realtime enrichment)',
     sql: `SELECT gym_id, COUNT(*) FROM checkins

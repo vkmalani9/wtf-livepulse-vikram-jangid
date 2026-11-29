@@ -47,23 +47,26 @@ export function createGymsRepository(pool) {
       return rows[0] ?? null;
     },
 
-    /** Live occupancy for one gym (benchmark Q1 access path). @param {string} id */
-    async occupancy(id) {
+    /**
+     * A gym with its live occupancy and today's revenue in one round trip. The two scalar
+     * subqueries are the benchmark Q1 and Q2 access paths (partial open-session index and
+     * covering payments index), so one statement replaces three.
+     *
+     * @param {string} id
+     */
+    async findWithLiveFigures(id) {
       const { rows } = await pool.query(
-        'SELECT COUNT(*)::int AS current FROM checkins WHERE gym_id = $1 AND checked_out IS NULL',
+        `SELECT ${identityColumns},
+                (SELECT COUNT(*)::int FROM checkins c
+                  WHERE c.gym_id = g.id AND c.checked_out IS NULL) AS occupancy,
+                (SELECT COALESCE(SUM(p.amount), 0) FROM payments p
+                  WHERE p.gym_id = g.id AND p.paid_at >= CURRENT_DATE) AS revenue_today,
+                (SELECT COUNT(*)::int FROM payments p
+                  WHERE p.gym_id = g.id AND p.paid_at >= CURRENT_DATE) AS payments_today
+           FROM gyms g WHERE g.id = $1`,
         [id],
       );
-      return rows[0].current;
-    },
-
-    /** Today's revenue and payment count for one gym (benchmark Q2 access path). @param {string} id */
-    async todayRevenue(id) {
-      const { rows } = await pool.query(
-        `SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*)::int AS payments
-           FROM payments WHERE gym_id = $1 AND paid_at >= CURRENT_DATE`,
-        [id],
-      );
-      return rows[0];
+      return rows[0] ?? null;
     },
 
     /**

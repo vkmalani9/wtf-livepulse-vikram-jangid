@@ -42,15 +42,17 @@ flowchart LR
 
 ## Security controls checklist
 
-- [ ] `helmet` defaults + CSP at nginx (`default-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'`)
-- [ ] CORS restricted to `ALLOWED_ORIGINS`
-- [ ] `express.json({ limit: '10kb' })`; `x-powered-by` disabled
-- [ ] zod validation for every route; unknown keys rejected
-- [ ] Parameterised SQL only; `statement_timeout` and `idle_in_transaction_session_timeout` set on pools
-- [ ] Rate limits (mutating 30/min, read 300/min)
-- [ ] WebSocket Origin check, `maxPayload`, connection cap, heartbeat, backpressure
-- [ ] Config schema fails fast; secrets only from env; redacted logging
-- [ ] Two DB roles; app role without DDL
-- [ ] Non-root containers, pinned images, `.dockerignore`, `npm ci --omit=dev`
-- [ ] gitleaks, `npm audit`, Trivy in CI
-- [ ] No PII beyond member name in API responses
+All items verified in P6; evidence per control is in the [security review](security-review.md).
+
+- [x] `helmet` defaults + CSP at nginx (`default-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'`)
+- [x] CORS restricted to `ALLOWED_ORIGINS`
+- [x] `express.json({ limit: '10kb' })`; `x-powered-by` disabled
+- [x] zod validation for every route; unknown keys rejected
+- [x] Parameterised SQL only; `statement_timeout` and `idle_in_transaction_session_timeout` set on pools
+- [x] Rate limits (mutating 30/min, read 300/min)
+- [x] WebSocket Origin check, `maxPayload`, connection cap, heartbeat, backpressure
+- [x] Config schema fails fast; secrets only from env; redacted logging
+- [x] Two DB roles; app role without DDL
+- [x] Non-root containers, pinned images, `.dockerignore`, `npm ci --omit=dev`
+- [x] gitleaks, `npm audit`, Trivy in CI
+- [x] No PII beyond member name in API responses

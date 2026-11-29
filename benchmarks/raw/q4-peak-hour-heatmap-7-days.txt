@@ -1,0 +1,17 @@
+-- Q4 Peak hour heatmap (7 days)
+-- Target: < 0.3 ms · Expected index: uq_gym_hourly_stats
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT * FROM gym_hourly_stats WHERE gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c';
+
+Bitmap Heap Scan on gym_hourly_stats  (cost=5.24..15.79 rows=124 width=32) (actual time=0.031..0.049 rows=124 loops=1)
+  Recheck Cond: (gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c'::uuid)
+  Heap Blocks: exact=9
+  Buffers: shared hit=12
+  ->  Bitmap Index Scan on uq_gym_hourly_stats  (cost=0.00..5.21 rows=124 width=0) (actual time=0.027..0.027 rows=126 loops=1)
+        Index Cond: (gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.035 ms
+Execution Time: 0.100 ms

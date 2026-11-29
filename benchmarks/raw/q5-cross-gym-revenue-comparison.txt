@@ -1,0 +1,22 @@
+-- Q5 Cross-gym revenue comparison
+-- Target: < 2 ms · Expected index: idx_payments_date
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT gym_id, SUM(amount) FROM payments WHERE paid_at >= NOW() - INTERVAL '30 days' GROUP BY gym_id ORDER BY SUM(amount) DESC;
+
+Sort  (cost=80.09..80.11 rows=10 width=48) (actual time=0.241..0.241 rows=10 loops=1)
+  Sort Key: (sum(amount)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=13
+  ->  HashAggregate  (cost=79.80..79.92 rows=10 width=48) (actual time=0.229..0.231 rows=10 loops=1)
+        Group Key: gym_id
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=13
+        ->  Index Only Scan using idx_payments_date on payments  (cost=0.29..75.46 rows=867 width=21) (actual time=0.017..0.098 rows=868 loops=1)
+              Index Cond: (paid_at >= (now() - '30 days'::interval))
+              Heap Fetches: 0
+              Buffers: shared hit=13
+Planning Time: 0.048 ms
+Execution Time: 0.284 ms

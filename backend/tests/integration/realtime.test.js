@@ -200,6 +200,14 @@ describe('realtime gateway', () => {
     ).rejects.toThrow(/404/);
   });
 
+  it('closes connections that send frames above the inbound size limit', async () => {
+    const client = await connect();
+    const closed = new Promise((resolve) => client.socket.once('close', (code) => resolve(code)));
+    client.socket.send('x'.repeat(8 * 1024));
+    // 1009: message too big.
+    await expect(closed).resolves.toBe(1009);
+  });
+
   it('reports listener readiness', async () => {
     await expect(gateway.readinessCheck()).resolves.toBeUndefined();
   });

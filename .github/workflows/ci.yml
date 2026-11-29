@@ -78,6 +78,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Build images
         run: docker compose build
+      - name: Scan application images for fixable HIGH and CRITICAL vulnerabilities
+        run: |
+          for image in wtf-livepulse-backend wtf-livepulse-frontend; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.58.1 \
+              image --quiet --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$image:latest"
+          done
       - name: Start the stack and wait for every health check
         run: docker compose up -d --wait --wait-timeout 300
       - name: Probe the edge and the API through the proxy

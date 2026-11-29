@@ -1,0 +1,16 @@
+-- Q1 Live occupancy — single gym
+-- Target: < 0.5 ms · Expected index: idx_checkins_live_occupancy
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT COUNT(*) FROM checkins WHERE gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c' AND checked_out IS NULL;
+
+Aggregate  (cost=13.05..13.06 rows=1 width=8) (actual time=0.215..0.216 rows=1 loops=1)
+  Buffers: shared hit=27
+  ->  Index Only Scan using idx_checkins_live_occupancy on checkins  (cost=0.27..12.96 rows=39 width=0) (actual time=0.024..0.202 rows=276 loops=1)
+        Index Cond: (gym_id = 'b2bc33db-4879-4d66-a360-6a8d53b0f54c'::uuid)
+        Heap Fetches: 1187
+        Buffers: shared hit=27
+Planning Time: 0.078 ms
+Execution Time: 0.237 ms

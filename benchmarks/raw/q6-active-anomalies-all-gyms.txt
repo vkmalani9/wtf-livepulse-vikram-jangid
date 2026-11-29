@@ -1,0 +1,18 @@
+-- Q6 Active anomalies — all gyms
+-- Target: < 0.3 ms · Expected index: idx_anomalies_active_recent
+-- PostgreSQL 15.20 · 262614 check-ins, 6000 payments, 5000 members
+-- Median of 5 runs after 5 warm-up executions
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT * FROM anomalies WHERE resolved = FALSE ORDER BY detected_at DESC;
+
+Sort  (cost=1.35..1.38 rows=11 width=143) (actual time=0.017..0.017 rows=11 loops=1)
+  Sort Key: detected_at DESC
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=1
+  ->  Seq Scan on anomalies  (cost=0.00..1.16 rows=11 width=143) (actual time=0.003..0.004 rows=11 loops=1)
+        Filter: (NOT resolved)
+        Rows Removed by Filter: 5
+        Buffers: shared hit=1
+Planning Time: 0.034 ms
+Execution Time: 0.030 ms

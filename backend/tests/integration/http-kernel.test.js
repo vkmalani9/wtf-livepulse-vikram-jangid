@@ -122,6 +122,11 @@ describe('HTTP kernel', () => {
     expect(replaced.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('reports server processing time in a Server-Timing header', async () => {
+    const response = await request(buildApp()).get('/livez');
+    expect(response.headers['server-timing']).toMatch(/^app;dur=\d+\.\d{2}$/);
+  });
+
   it('sets security headers and hides the framework', async () => {
     const response = await request(buildApp()).get('/livez');
     expect(response.headers['x-powered-by']).toBeUndefined();

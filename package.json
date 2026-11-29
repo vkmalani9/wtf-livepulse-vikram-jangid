@@ -24,6 +24,8 @@
     "build": "npm run build --workspace frontend",
     "db:validate": "node scripts/validate-seed.mjs",
     "db:plan-check": "node scripts/plan-check.mjs",
+    "db:benchmark": "node scripts/benchmark.mjs",
+    "api:latency": "node scripts/api-latency.mjs",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test:unit && npm run build"
   },
   "devDependencies": {

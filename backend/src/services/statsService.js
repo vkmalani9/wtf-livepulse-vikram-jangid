@@ -41,24 +41,32 @@ export function createStatsService({ gyms, events, analytics, anomalies }) {
     },
 
     /**
-     * Everything the selected-gym panels need, in one response. The four reads run
-     * concurrently on separate pooled connections.
+     * Everything the selected-gym panels need, in one response: three statements run
+     * concurrently on separate pooled connections (gym with live figures, recent events,
+     * active anomalies).
      *
      * @param {string} id
      */
     async liveSnapshot(id) {
-      const [gym, current, revenue, recentEvents, activeAnomalies] = await Promise.all([
-        requireGym(id),
-        gyms.occupancy(id),
-        gyms.todayRevenue(id),
+      const [row, recentEvents, activeAnomalies] = await Promise.all([
+        gyms.findWithLiveFigures(id),
         events.recent({ limit: GYM_SNAPSHOT_EVENTS, gymId: id }),
         anomalies.activeForGym(id),
       ]);
+      if (!row) {
+        throw new NotFoundError('Gym not found');
+      }
+      const {
+        occupancy: current,
+        revenue_today: revenueToday,
+        payments_today: paymentsToday,
+        ...gym
+      } = row;
       const pct = capacityPct(current, gym.capacity);
       return {
         gym,
         occupancy: { current, capacity_pct: pct, level: occupancyLevel(pct) },
-        revenue: { today: revenue.total, payments: revenue.payments },
+        revenue: { today: revenueToday, payments: paymentsToday },
         recent_events: recentEvents,
         active_anomalies: activeAnomalies,
         as_of: new Date().toISOString(),

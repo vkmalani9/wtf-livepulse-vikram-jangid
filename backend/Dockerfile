@@ -13,6 +13,10 @@ RUN npm ci --omit=dev --workspace @livepulse/backend --no-audit --no-fund \
 
 FROM node:20-alpine AS runtime
 ENV NODE_ENV=production
+# Pull Alpine security fixes published after the base image was built; npm is not needed at
+# runtime, so it is removed along with its bundled dependency tree.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=deps --chown=node:node /app/packages/contracts/node_modules ./packages/contracts/node_modules
