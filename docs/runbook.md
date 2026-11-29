@@ -48,6 +48,7 @@ traced with `docker compose logs backend | grep <request-id>`.
 | Dashboard loads but the live dot is red | WebSocket blocked or backend restarting | Check `ws_connected_clients`, `/readyz` `realtime` check; the client reconnects with backoff and resyncs on its own |
 | Live dot green but feed static | Simulator paused (expected at start) | Start the simulator, or insert a row by hand to confirm the path |
 | Velachery zero check-in alert missing | Outside 08:00–21:00 IST (gym must be open at least 2 h) | Expected. Set `ANOMALY_DEMO_HOURS=always` and restart the backend |
+| Database restarted or failed over | Expected to self-heal | The backend stays up: the realtime listener reconnects with backoff and clients resync; background jobs pause and resume once job leadership is re-acquired (retried every 10 s). Check `/readyz` |
 | Simulator paused itself with an error | Several consecutive tick failures | The error is shown on the Simulator page and logged; fix the cause and press Start |
 | Heatmap seems stale | Materialized view refreshes every 15 min | Expected; Reset also refreshes it |
 | Tests fail to connect | Stack not running, or `DB_PORT` changed | `docker compose up -d db`; tests read `DB_PORT` and the passwords from `.env`, so keep it in sync with the running stack |

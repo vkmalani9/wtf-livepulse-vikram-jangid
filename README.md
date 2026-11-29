@@ -9,7 +9,7 @@ WebSocket; nothing polls.
 |---|---|
 | Stack | React 18 + Vite · Node 20 + Express 4 + `ws` · PostgreSQL 15 · Docker Compose (3 services) |
 | Data | 10 gyms, 5,000 members, ~262k check-ins, 6,000 payments, seeded automatically on first start |
-| Tests | 25 contract, 81 backend unit, 86 backend integration (97 % lines / 91 % branches), 5 Playwright E2E |
+| Tests | 25 contract, 29 frontend unit and component, 86 backend unit, 88 backend integration (98 % lines / 91 % branches), 5 Playwright E2E |
 | Docs | [`docs/`](docs/README.md): architecture, 16 ADRs, data design, API and realtime contracts, threat model, runbook |
 
 ---
@@ -57,6 +57,7 @@ Node 20 and one `npm ci` at the repository root are required.
 # each line runs from the repository root
 npm ci                                              # once
 (cd backend && npm test)                            # unit + integration with coverage; builds its own wtf_livepulse_test database
+(cd frontend && npm test)                           # frontend unit and component tests (Vitest, jsdom); no stack needed
 (cd frontend && npx playwright install chromium)    # once
 (cd frontend && npx playwright test)                # E2E against http://localhost:3000
 ```

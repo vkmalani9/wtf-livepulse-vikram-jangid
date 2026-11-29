@@ -8,10 +8,10 @@ Each control lists where it is implemented and how it was verified.
 | Control | Implementation | Evidence |
 |---|---|---|
 | Strict CSP, no inline scripts | `frontend/nginx.conf` (`default-src 'self'`, `frame-ancestors 'none'`, `connect-src 'self'`); theme bootstrap is an external file (`public/theme-init.js`); fonts are never inlined as `data:` | `curl -I http://localhost:3000/` returns the header; E2E suite runs with zero CSP violations in the console |
-| Hardening headers | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` at nginx; `helmet` defaults on the API | Response headers on both ports |
+| Hardening headers | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` at nginx, which is the single source for proxied responses (upstream copies are hidden); `helmet` on the API uses the same `DENY` policy | Response headers on both ports |
 | Same-origin API | nginx proxies `/api` and `/ws`; the browser never needs CORS in production | `connect-src 'self'` holds with live updates working |
 | CORS allow-list | `ALLOWED_ORIGINS` (config schema) | Allowed origin receives `Access-Control-Allow-Origin`; `Origin: http://evil.example` receives no CORS headers |
-| Body limit, fingerprinting | `express.json({ limit: '10kb' })`, `x-powered-by` disabled (`backend/src/app.js`) | `http-kernel.test.js` (413 on oversized body) |
+| Body limit, fingerprinting | `express.json({ limit: '10kb' })` and a 16 KB edge limit that answers with the same JSON error envelope; `x-powered-by` disabled | `http-kernel.test.js` (413 on oversized body) |
 | Rate limits | `platform/http/rate-limit.js`: 300 reads / 30 writes per minute per client | `http-kernel.test.js` (31st write in a minute returns 429) |
 | Input validation | zod schemas from `@livepulse/contracts`, `.strict()` objects reject unknown keys | `http-kernel.test.js`, `anomalies.test.js` (400 with error envelope) |
 | Error hygiene | Single error envelope `{ error: { code, message, requestId } }`; stack traces never leave the process | `http-kernel.test.js` |
@@ -22,9 +22,9 @@ Each control lists where it is implemented and how it was verified.
 |---|---|---|
 | Origin check on upgrade | `backend/src/websocket/server.js` refuses origins outside the allow-list | `realtime.test.js` |
 | Inbound payload cap | `maxPayload` (4 KB) on the server; inbound frames are ignored | `realtime.test.js` (oversized frame closes with 1009) |
-| Connection cap | `MAX_CLIENTS = 500`, further upgrades refused with 503 | Code review of `websocket/server.js` |
-| Liveness | Heartbeat message plus protocol ping; sockets that miss a pong are terminated | Code review; E2E "live indicator" test covers client-side drop and recovery |
-| Backpressure | Clients above the 1 MB buffered-bytes ceiling receive `RESYNC_REQUIRED` and are closed with 1013 instead of growing memory | Code review of `websocket/server.js` |
+| Connection cap | `MAX_CLIENTS = 500`, further upgrades refused with 503 | `realtime-server.test.js` (upgrade beyond the cap refused with 503) |
+| Liveness | Heartbeat message plus protocol ping; sockets that miss a pong are terminated | `realtime-server.test.js` (silent peer terminated, responsive peer kept); E2E "live indicator" test |
+| Backpressure | Clients above the 1 MB buffered-bytes ceiling receive `RESYNC_REQUIRED` and are closed with 1013 instead of growing memory | `realtime-server.test.js` (slow consumer told to resync and closed with 1013) |
 | Client-side validation | Every inbound message is parsed against the contract schema before it reaches a store | `frontend/src/realtime/connection.js` |
 
 ## Data
@@ -49,7 +49,7 @@ Each control lists where it is implemented and how it was verified.
 
 | Control | Implementation | Evidence |
 |---|---|---|
-| Dependency audit | `npm audit --omit=dev --audit-level=high` in CI | 0 vulnerabilities (after upgrading to zod 4.6.7 and react-router-dom 7.18.7) |
+| Dependency audit | `npm audit --omit=dev --audit-level=high` in CI | 0 vulnerabilities in production and development dependencies |
 | Image scanning | Trivy (HIGH/CRITICAL, fixable) on both application images in CI | 0 findings on `wtf-livepulse-backend` and `wtf-livepulse-frontend` |
 | Patched base images | `apk upgrade --no-cache` in both runtime stages; nginx 1.31 (mainline) carries the fixes for the 1.30 advisories; npm removed from the backend runtime | Trivy before: 7 HIGH (backend), 75 HIGH/CRITICAL (frontend); after: 0 and 0 |
 | Non-root | Backend runs as `node` (uid 1000), frontend as nginx uid 101 | `docker compose exec <svc> id` |
