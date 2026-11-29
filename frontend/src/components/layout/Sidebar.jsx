@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { prefetchRoute } from '../../app/pages.js';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { CountBadge, LiveIndicator } from '../../design-system/index.js';
 import { NAV_SECTIONS, ROUTES } from '../../app/routes.js';
@@ -47,6 +48,8 @@ export function Sidebar({ unreadAnomalies }) {
                     <NavLink
                       to={route.path}
                       end={route.end}
+                      onPointerEnter={() => prefetchRoute(route.path)}
+                      onFocus={() => prefetchRoute(route.path)}
                       title={collapsed ? route.label : undefined}
                       aria-label={collapsed ? route.label : undefined}
                       className={({ isActive }) =>
