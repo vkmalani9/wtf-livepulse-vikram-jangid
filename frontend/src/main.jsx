@@ -1,15 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/oswald/500.css';
-import '@fontsource/oswald/600.css';
-import '@fontsource/oswald/700.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/600.css';
+// Variable fonts: one file per script covers every weight in use, and each file downloads
+// only when the page renders characters in its unicode range.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/oswald/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import './styles/global.css';
 import { App } from './App.jsx';
 
