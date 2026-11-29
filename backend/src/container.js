@@ -59,8 +59,10 @@ export function createContainer({ config, logger, database, metrics }) {
     onStateChange: (state) => publish([simulatorStateMessage(state)]),
     requestTick: () => void scheduler?.runNow(SIMULATOR_JOB),
     afterReset: async () => {
-      // Statistics reflect the removed rows; the heatmap and anomalies follow the restored data.
-      await database.admin.query('ANALYZE checkins, payments, members, activity_events');
+      // Reset deletes and reopens rows in bulk. Vacuuming reclaims them and refreshes the
+      // visibility map, so live reads go straight back to index-only scans; the heatmap and
+      // anomalies then follow the restored data.
+      await database.admin.query('VACUUM (ANALYZE) checkins, payments, members, activity_events');
       await repositories.analytics.refreshHourlyStats(database.admin);
       await anomalyService.runDetectionCycle();
       publish([resyncRequiredMessage('simulator reset to baseline')]);

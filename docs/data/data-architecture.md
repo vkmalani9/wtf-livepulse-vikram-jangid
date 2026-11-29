@@ -100,6 +100,7 @@ Support tables: `seed_meta` (seed watermark and run metadata) and `seed_baseline
 | `004_materialized_views.sql` | `gym_hourly_stats` + unique index |
 | `005_events_and_triggers.sql` | `activity_events`, domain → event triggers, event → `pg_notify`, `last_checkin_at` sync, `updated_at` touch |
 | `006_seed_procedures.sql` | Set-based seed procedures (`generate_series`); invoked by the backend seed orchestrator (ADR-0006) |
+| `007_storage_tuning.sql` | Per-table autovacuum thresholds for `checkins`, `payments` and `activity_events`, and forced index cleanup on `checkins`, so the visibility map stays current and live reads remain index-only scans under continuous check-in and check-out traffic |
 
 Every file starts with a header block: purpose, objects created, and the access path each object serves.
 
