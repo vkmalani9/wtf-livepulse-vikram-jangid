@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | Contracts | `node --test` | `npm test -w @livepulse/contracts` | 25 | Calibration invariants, traffic model, formatters, schemas |
 | Backend unit | Jest | `cd backend && npm run test:unit` | 81 | Anomaly rules and engine, simulation planning, simulator service, seed planner, kernel |
-| Backend integration | Jest + Supertest + `ws` | `cd backend && npm test` (unit + integration + coverage) | 83 | Real PostgreSQL test database rebuilt from the production migrations each run and seeded by the real seed; every response validated against the contracts |
+| Backend integration | Jest + Supertest + `ws` | `cd backend && npm test` (unit + integration + coverage) | 86 | Real PostgreSQL test database rebuilt from the production migrations each run and seeded by the real seed; every response validated against the contracts |
 | End-to-end | Playwright (headless Chromium) | `cd frontend && npx playwright test` | 5 | Against the running stack at `http://localhost:3000` |
 
 Backend coverage (`backend/coverage/coverage-summary.json`, committed): **~97 % lines and statements, ~91 % branches, ~97 % functions**. Thresholds of 85 % lines, statements and functions and 80 % branches are enforced by `npm test`.

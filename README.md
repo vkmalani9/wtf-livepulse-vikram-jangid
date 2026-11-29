@@ -9,7 +9,7 @@ WebSocket; nothing polls.
 |---|---|
 | Stack | React 18 + Vite · Node 20 + Express 4 + `ws` · PostgreSQL 15 · Docker Compose (3 services) |
 | Data | 10 gyms, 5,000 members, ~262k check-ins, 6,000 payments, seeded automatically on first start |
-| Tests | 25 contract, 81 backend unit, 83 backend integration (97 % lines / 91 % branches), 5 Playwright E2E |
+| Tests | 25 contract, 81 backend unit, 86 backend integration (97 % lines / 91 % branches), 5 Playwright E2E |
 | Docs | [`docs/`](docs/README.md): architecture, 16 ADRs, data design, API and realtime contracts, threat model, runbook |
 
 ---
@@ -185,12 +185,17 @@ statement sequentially scans `checkins` or `payments`.
 **End-to-end API latency** (`npm run api:latency`; 50 requests each; server time from the
 `Server-Timing` header):
 
-| Endpoint | Budget | Server p95 |
-|---|---|---|
-| `GET /api/gyms/:id/live` | < 5 ms | 3.19 ms |
-| `GET /api/analytics/cross-gym` | < 5 ms | 2.26 ms |
-| `GET /api/gyms` | < 5 ms | 3.47 ms |
-| `GET /api/gyms/:id/analytics` | < 10 ms | 3.49 ms |
+| Endpoint | Budget | Server p50 | Server p95 |
+|---|---|---|---|
+| `GET /api/gyms/:id/live` | < 5 ms | 1.41 ms | 2.16 ms |
+| `GET /api/analytics/cross-gym` | < 5 ms | 1.09 ms | 1.71 ms |
+| `GET /api/gyms` | < 5 ms | 1.10 ms | 1.72 ms |
+| `GET /api/gyms/:id/analytics` | < 10 ms | 1.59 ms | 2.53 ms |
+
+Every request-path query is a named prepared statement, so PostgreSQL plans it once per pooled
+connection rather than on each call, and the pool keeps warm connections so those plans are
+reused. Autovacuum is tuned on the live tables so occupancy and revenue reads stay index-only
+while the simulator is writing ([data-architecture §2](docs/data/data-architecture.md#2-migration-set-backendsrcdbmigrations-executed-by-docker-entrypoint-initdbd)).
 
 ---
 
