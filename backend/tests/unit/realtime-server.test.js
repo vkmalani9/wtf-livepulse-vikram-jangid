@@ -71,6 +71,38 @@ async function until(predicate, timeoutMs = 3_000) {
   }
 }
 
+describe('realtime server origin policy', () => {
+  /** @param {string} url @param {Record<string, string>} headers */
+  const attempt = (url, headers) =>
+    new Promise((resolve, reject) => {
+      const socket = new WebSocket(url, { headers });
+      socket.once('open', () => {
+        socket.terminate();
+        resolve('open');
+      });
+      socket.once('error', reject);
+    });
+
+  it('accepts a page served from the same host it connects to', async () => {
+    const { url } = await startServer();
+    const host = new URL(url).host;
+    await expect(attempt(url, { Origin: `https://${host}`, Host: host })).resolves.toBe('open');
+    await expect(
+      attempt(url, { Origin: 'https://demo.example.com', Host: 'demo.example.com' }),
+    ).resolves.toBe('open');
+  });
+
+  it('refuses a page from any other host', async () => {
+    const { url } = await startServer();
+    await expect(
+      attempt(url, { Origin: 'https://evil.example', Host: 'demo.example.com' }),
+    ).rejects.toThrow(/403/);
+    await expect(attempt(url, { Origin: 'not a url', Host: 'demo.example.com' })).rejects.toThrow(
+      /403/,
+    );
+  });
+});
+
 describe('realtime server limits', () => {
   it('refuses upgrades beyond the connection cap with 503', async () => {
     const { realtime, url } = await startServer({ maxClients: 2 });

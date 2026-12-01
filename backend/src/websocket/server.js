@@ -10,6 +10,25 @@ const CLOSE_GOING_AWAY = 1001;
 const CLOSE_TRY_AGAIN_LATER = 1013;
 
 /**
+ * True when the page that opened the socket is served from the host it connects to. A hostile
+ * page's Origin never matches this host, so same-origin connections are safe to accept from any
+ * public hostname the deployment is reached through (the edge proxy forwards the client's Host).
+ *
+ * @param {string} origin
+ * @param {string | undefined} host
+ */
+function isSameOrigin(origin, host) {
+  if (!host) {
+    return false;
+  }
+  try {
+    return new URL(origin).host === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+/**
  * @typedef {object} RealtimeServer
  * @property {(messages: object[]) => void} broadcast
  * @property {() => number} clientCount
@@ -20,7 +39,8 @@ const CLOSE_TRY_AGAIN_LATER = 1013;
  * Server-to-client WebSocket endpoint at `/ws`.
  *
  * Security and robustness: the Origin header is checked against the allow-list before the
- * upgrade (browsers always send it, which blocks cross-site WebSocket hijacking); inbound
+ * upgrade (browsers always send it, which blocks cross-site WebSocket hijacking): connections
+ * from the configured origins or from the host itself are accepted; inbound
  * frames are capped and ignored; connections are capped; dead peers are detected with protocol
  * pings; and slow consumers are shed with a resync instruction instead of growing memory.
  *
@@ -72,7 +92,7 @@ export function createRealtimeServer({
       return;
     }
     const origin = request.headers.origin;
-    if (origin && !allowed.has(origin)) {
+    if (origin && !allowed.has(origin) && !isSameOrigin(origin, request.headers.host)) {
       logger.warn({ origin }, 'websocket upgrade refused: origin not allowed');
       refuse(socket, 403, 'Forbidden');
       return;

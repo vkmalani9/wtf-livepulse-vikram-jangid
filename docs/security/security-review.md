@@ -20,7 +20,7 @@ Each control lists where it is implemented and how it was verified.
 
 | Control | Implementation | Evidence |
 |---|---|---|
-| Origin check on upgrade | `backend/src/websocket/server.js` refuses origins outside the allow-list | `realtime.test.js` |
+| Origin check on upgrade | `backend/src/websocket/server.js` accepts origins on the allow-list or the page's own host (same-origin), so the stream works under any public hostname while cross-site pages are refused | `realtime-server.test.js` (same-host origin accepted, foreign origin refused); `realtime.test.js` |
 | Inbound payload cap | `maxPayload` (4 KB) on the server; inbound frames are ignored | `realtime.test.js` (oversized frame closes with 1009) |
 | Connection cap | `MAX_CLIENTS = 500`, further upgrades refused with 503 | `realtime-server.test.js` (upgrade beyond the cap refused with 503) |
 | Liveness | Heartbeat message plus protocol ping; sockets that miss a pong are terminated | `realtime-server.test.js` (silent peer terminated, responsive peer kept); E2E "live indicator" test |
